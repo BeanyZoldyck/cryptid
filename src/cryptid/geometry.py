@@ -26,6 +26,18 @@ def visible_mask(box: Box, occluders: list[Polygon], width: int, height: int) ->
     return mask.astype(bool)
 
 
+def visible_mask_frame(box: Box, occluders: list[Polygon], width: int, height: int) -> np.ndarray:
+    """Like visible_mask, but placed on the full width x height frame."""
+    local = visible_mask(box, occluders, width, height)
+    x0, y0 = int(np.floor(box[0])), int(np.floor(box[1]))
+    frame = np.zeros((height, width), bool)
+    fx0, fy0 = max(x0, 0), max(y0, 0)
+    fx1, fy1 = min(x0 + local.shape[1], width), min(y0 + local.shape[0], height)
+    if fx1 > fx0 and fy1 > fy0:
+        frame[fy0:fy1, fx0:fx1] = local[fy0 - y0 : fy1 - y0, fx0 - x0 : fx1 - x0]
+    return frame
+
+
 def visible_fraction(box: Box, occluders: list[Polygon], width: int, height: int) -> float:
     mask = visible_mask(box, occluders, width, height)
     return float(mask.mean()) if mask.size else 0.0
