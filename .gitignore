@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.pyc
+# Datasets are rebuilt locally; WIDER FACE is CC BY-NC-ND and must not be redistributed.
+data/

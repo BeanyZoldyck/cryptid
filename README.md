@@ -1,0 +1,39 @@
+# cryptid
+
+Irreversible face removal for video that holds up under occlusion: when only part of a
+face is visible, that part must still be removed.
+
+## Evaluation data (faces-v0)
+
+Built locally from the WIDER FACE validation set. WIDER FACE is CC BY-NC-ND 4.0, so the
+images are not committed; rebuild them with:
+
+```sh
+mkdir -p data/raw
+curl -L -o data/raw/wider_face_split.zip https://huggingface.co/datasets/CUHK-CSE/wider_face/resolve/main/data/wider_face_split.zip
+curl -L -o data/raw/WIDER_val.zip https://huggingface.co/datasets/CUHK-CSE/wider_face/resolve/main/data/WIDER_val.zip
+uv run python scripts/build_dataset.py   # -> data/faces-v0/
+uv run python scripts/preview.py         # -> data/faces-v0/previews/*.jpg
+```
+
+| split | kind | count | what it tests |
+|---|---|---|---|
+| clean | none | 120 | regular faces, the baseline |
+| real_occluded | wider_partial / wider_heavy | 60 / 60 | real occlusion as labelled by WIDER annotators |
+| synthetic | truncated | 119 | face cut by the frame edge |
+| synthetic | wall | 120 | straight-edged pillar or doorframe over part of the face |
+| synthetic | blob | 120 | irregular object over part of the face |
+| video | peek | 8 | face peeks out from behind a doorframe twice, then hides again |
+| video | pass | 8 | a bar passes in front, sometimes leaving two slivers visible |
+| video | pan | 8 | the camera pushes the face off the frame edge and back |
+
+Synthetic images reuse the clean images (`params.base`), so each occluded face has a clean
+twin. Their visible fractions are drawn from 0.1, 0.2, 0.35, 0.5 and 0.7, with an emphasis
+on slivers. Clips are 640x360, 30 fps, 3 s, with slight camera drift.
+
+Every face box in `manifest.json` (and in the per-clip JSON files) is **amodal**: the full
+face, even where hidden or outside the frame. Occluders are stored as polygons, and
+`cryptid.geometry.visible_mask` recovers exactly which face pixels are visible, so a
+method can be scored on the visible face pixels it leaves unmasked.
+`visible_fraction` covers the frame edge and synthetic occluders only. For
+`real_occluded` faces, WIDER's own occlusion level is in `wider_occlusion`.
