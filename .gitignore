@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 # Datasets are rebuilt locally; WIDER FACE is CC BY-NC-ND and must not be redistributed.
 data/
+# Model weights (EgoBlur is gated behind Meta's download form).
+*.zip
+*.jit

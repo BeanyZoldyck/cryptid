@@ -37,3 +37,22 @@ face, even where hidden or outside the frame. Occluders are stored as polygons, 
 method can be scored on the visible face pixels it leaves unmasked.
 `visible_fraction` covers the frame edge and synthetic occluders only. For
 `real_occluded` faces, WIDER's own occlusion level is in `wider_occlusion`.
+
+## Baseline: EgoBlur Gen2
+
+`scripts/run_egoblur.py` runs Meta's detector (on a Colab T4, about 24 s per clip) and
+`scripts/render_egoblur.py` reproduces EgoBlur's blur, writes 4x slowed comparison videos
+with unblurred face pixels in red, and writes `data/faces-v0/egoblur/report.md`.
+
+Across all 24 clips, at the default camera-rgb threshold of 0.674, per frame of the target face:
+
+| visible share of face | frames | missed (>50% of visible face left sharp) | mean share left sharp |
+|---|---|---|---|
+| 2-25% | 273 | 93% | 95% |
+| 25-50% | 451 | 66% | 75% |
+| 50-75% | 222 | 7% | 28% |
+| 75-100% | 861 | 0% | 28% |
+
+Of the missed frames under 50% visibility, 322 had no detection at all and 224 had one
+below the threshold, with scores up to 0.66. Even fully detected faces leave about a quarter
+of the face sharp, because EgoBlur blurs only an ellipse inscribed in each box.
