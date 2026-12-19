@@ -30,6 +30,20 @@ arm, hand and branch shapes covering 8-50% of the face for about a third of a se
 detected 99.75% of the time. The few frames left mostly sharp are detected faces whose ellipse
 falls short of the face's edges.
 
+### Minor occlusions that fool EgoBlur (`scripts/search_minor.py`)
+
+A random search over 3,175 stills (16 faces, 8 occluder families from `cryptid/occluders.py`
+including eye bands, hands and lower-face covers, flat or skin-toned, 50-95% of the face visible,
+30% with 10-35 px of camera motion blur). Results in `benchmarks/egoblur-gen2/minor-search/`.
+
+- **Still frames:** 79 of 2,232 fooled (3.5%), rising from 0% at 90%+ visible to 14% at 50-60%.
+  The failures concentrate on faces that were already harder to detect (head bowed, hands at the
+  mouth, dark and low-contrast) but are found at 1.00 when clean. Covering the eyes almost never
+  works; covering the centre or lower face does.
+- **With light motion blur:** a paired control (same blur, no occluder) shows the occluder is what
+  breaks detection in 21% of blurred frames. At 10-16 px, blur alone fools EgoBlur 4% of the time
+  and blur plus a minor occlusion 24%. Blur alone fools it 86% of the time by 31-37 px.
+
 ## Evaluation data (faces-v0)
 
 Built locally from the WIDER FACE validation set. WIDER FACE is CC BY-NC-ND 4.0, so the
