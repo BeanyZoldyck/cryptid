@@ -212,8 +212,8 @@ def main():
         reel.extend(video)
         print(f"{name}: {stats}  [{time.time() - start:.0f}s]", flush=True)
 
-    for kind in ("peek", "pass", "pan"):
-        rows = [t for n, t in tiles.items() if n.startswith(kind)]
+    for kind in sorted({n.split("_")[0] for n in tiles}):
+        rows = [t for n, t in tiles.items() if n.split("_")[0] == kind]
         if rows:
             width = max(r.shape[1] for r in rows)
             rows = [np.pad(r, ((0, 8), (0, width - r.shape[1]), (0, 0))) for r in rows]

@@ -65,6 +65,21 @@ alignment and visibility use ground truth as a stand-in for an attacker's tracki
 | pass (bar crossing the face) | 32-50% | 56-82% |
 | peek (face out from behind a wall) | 15-35% | 17-36% |
 
+A fixed wall only ever reveals one side of a face. A moving gap reveals all of it.
+`scripts/make_slit_clips.py` (data/slit-v0) takes the 8 peek faces and sweeps a slit (fence,
+gap in a crowd) across each face twice, at two angles: vertical then horizontal, or the two diagonals.
+Each frame shows only 7-50% of the face, and EgoBlur misses 91% of frames below 25%
+visibility. Stitched:
+
+| | best single frame | stitched across the clip |
+|---|---|---|
+| slit (same faces as peek) | 14-40% of the face | **86-100%** |
+| peek (fixed wall) | 15-35% | 17-36% |
+
+Only a small patch at the face centre goes missing, where EgoBlur did catch the face as
+the two sweeps crossed. In slit_00 EgoBlur did not blur the face once before frame 58, and the
+first sweep alone gives back 100% of it.
+
 ### Fast motion (`scripts/make_speed_test.py`, data/speed-v0)
 
 10 frames of a camera whip across a fully visible face, with motion blur from 0 to 200 px.

@@ -61,7 +61,7 @@ def main():
     rng = random.Random(0)
 
     by_kind = defaultdict(list)
-    for im in manifest["images"]:
+    for im in manifest.get("images", []):
         by_kind[im["kind"]].append(im)
     for kind, items in by_kind.items():
         tiles = []
