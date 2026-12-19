@@ -29,6 +29,22 @@ class Record:
         return self.path.split("/", 1)[0]
 
 
+def is_clean(face: Face, min_side: int) -> bool:
+    return (
+        not face.invalid
+        and face.occlusion == 0
+        and face.blur < 2
+        and face.pose == 0
+        and min(face.box[2:]) >= min_side
+    )
+
+
+def target_face(rec: Record, min_side: int) -> int:
+    """Index of the largest clean face: the face a synthetic occluder or clip is built around."""
+    clean = [i for i, f in enumerate(rec.faces) if is_clean(f, min_side)]
+    return max(clean, key=lambda i: rec.faces[i].box[2] * rec.faces[i].box[3])
+
+
 def read_annotations(split_zip: Path) -> list[Record]:
     with zipfile.ZipFile(split_zip) as zf:
         lines = zf.read(GT_MEMBER).decode().splitlines()

@@ -27,20 +27,10 @@ import cv2
 import numpy as np
 
 from cryptid import geometry as geo
-from cryptid.wider import Face, ImageReader, Record, read_annotations
+from cryptid.wider import ImageReader, is_clean, read_annotations, target_face
 
 VISIBLE_TARGETS = (0.1, 0.2, 0.35, 0.5, 0.7)
 OUT_W, OUT_H, FPS, CLIP_FRAMES = 640, 360, 30, 90
-
-
-def is_clean(face: Face, min_side: int) -> bool:
-    return (
-        not face.invalid
-        and face.occlusion == 0
-        and face.blur < 2
-        and face.pose == 0
-        and min(face.box[2:]) >= min_side
-    )
 
 
 def pick(records, predicate, n, rng, used, per_event=3):
@@ -57,11 +47,6 @@ def pick(records, predicate, n, rng, used, per_event=3):
         if len(out) == n:
             break
     return out
-
-
-def target_face(rec: Record, min_side: int) -> int:
-    clean = [i for i, f in enumerate(rec.faces) if is_clean(f, min_side)]
-    return max(clean, key=lambda i: rec.faces[i].box[2] * rec.faces[i].box[3])
 
 
 def face_entries(rec, boxes, occluders, width, height, target=None):

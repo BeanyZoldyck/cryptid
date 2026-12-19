@@ -53,6 +53,26 @@ Across all 24 clips, at the default camera-rgb threshold of 0.674, per frame of 
 | 50-75% | 222 | 7% | 28% |
 | 75-100% | 861 | 0% | 28% |
 
+### Stitching leaked slivers (`scripts/reconstruct_leaks.py`)
+
+Mapping every frame's unblurred face pixels onto one face template and averaging them
+recovers far more than any single frame shows. Pixel values come only from EgoBlur's output;
+alignment and visibility use ground truth as a stand-in for an attacker's tracking.
+
+| clips | best single frame | stitched across the clip |
+|---|---|---|
+| pan (face pushed off the frame edge) | 43-64% of the face | 84-98% |
+| pass (bar crossing the face) | 32-50% | 56-82% |
+| peek (face out from behind a wall) | 15-35% | 17-36% |
+
+### Fast motion (`scripts/make_speed_test.py`, data/speed-v0)
+
+10 frames of a camera whip across a fully visible face, with motion blur from 0 to 200 px.
+EgoBlur blurs the face at 0-35 px (score 0.99 or more), then drops it entirely from 50 px (score 0.18),
+which leaves the whole, still recognisable face unblurred.
+
+### Missed detections
+
 Of the missed frames under 50% visibility, 322 had no detection at all and 224 had one
 below the threshold, with scores up to 0.66. Even fully detected faces leave about a quarter
 of the face sharp, because EgoBlur blurs only an ellipse inscribed in each box.

@@ -23,6 +23,7 @@ import cv2
 import numpy as np
 
 from cryptid import geometry as geo
+from cryptid.egoblur import egoblur_blur, read_frames
 
 SLOWDOWN = 4
 BAR_H = 64
@@ -30,37 +31,9 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 BUCKETS = ((0.02, 0.25), (0.25, 0.5), (0.5, 0.75), (0.75, 1.01))
 
 
-def egoblur_blur(image: np.ndarray, boxes) -> tuple[np.ndarray, np.ndarray]:
-    """Mirror of gen2.script.utils.visualize with scale_factor_detections=1."""
-    fg = image.copy()
-    mask = np.zeros(image.shape[:2], np.uint8)
-    h_img, w_img = image.shape[:2]
-    for x1, y1, x2, y2 in boxes:
-        x1, y1, x2, y2 = int(x1), int(y1), int(x2), int(y2)
-        x1, y1 = max(0, min(x1, w_img - 1)), max(0, min(y1, h_img - 1))
-        x2, y2 = max(0, min(x2, w_img)), max(0, min(y2, h_img))
-        w, h = x2 - x1, y2 - y1
-        if w <= 0 or h <= 0:
-            continue
-        fg[y1:y2, x1:x2] = cv2.blur(fg[y1:y2, x1:x2], (h_img // 2, w_img // 2))
-        cv2.ellipse(mask, (((x1 + x2) // 2, (y1 + y2) // 2), (w, h), 0), 255, -1)
-    out = np.where(mask[..., None] > 0, fg, image)
-    return out, mask > 0
-
-
 def label(img, text, org, color, scale=0.5, thickness=1):
     cv2.putText(img, text, org, FONT, scale, (0, 0, 0), thickness + 3, cv2.LINE_AA)
     cv2.putText(img, text, org, FONT, scale, color, thickness, cv2.LINE_AA)
-
-
-def read_frames(path: Path):
-    cap = cv2.VideoCapture(str(path))
-    frames = []
-    while True:
-        ok, frame = cap.read()
-        if not ok:
-            return frames
-        frames.append(frame)
 
 
 def render_clip(name, frames, ann, dets, threshold, stats):
