@@ -1,0 +1,1010 @@
+{
+  "model": {
+    "providerID": "google",
+    "id": "gemini-decision-2"
+  },
+  "bin_seconds": 0.5,
+  "gate": 0.9,
+  "clips": [
+    {
+      "dataset": "faces-v0",
+      "clip": "pass_05",
+      "probabilities": [
+        0.9149830400161856,
+        0.9222851668845712,
+        0.9483208891037533,
+        0.9411533471604523,
+        0.940676808200544,
+        0.8707594260544134
+      ],
+      "usage": {
+        "google": {
+          "usage": {
+            "total_input_tokens": 696,
+            "total_output_tokens": 0,
+            "total_tokens": 696,
+            "input_tokens_by_modality": [
+              {
+                "modality": "text",
+                "tokens": 483
+              },
+              {
+                "modality": "image",
+                "tokens": 198
+              },
+              {
+                "modality": "audio",
+                "tokens": 15
+              }
+            ]
+          }
+        }
+      },
+      "metrics": {
+        "default": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 38.0,
+          "detected": 38.0,
+          "exposed_sum": 12.090670365565622,
+          "mostly_exposed": 6.0
+        },
+        "global 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 38.0,
+          "detected": 38.0,
+          "exposed_sum": 12.090670365565622,
+          "mostly_exposed": 6.0
+        },
+        "gated 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 38.0,
+          "detected": 38.0,
+          "exposed_sum": 12.090670365565622,
+          "mostly_exposed": 6.0
+        },
+        "global 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 38.0,
+          "detected": 38.0,
+          "exposed_sum": 12.090670365565622,
+          "mostly_exposed": 6.0
+        },
+        "gated 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 38.0,
+          "detected": 38.0,
+          "exposed_sum": 12.090670365565622,
+          "mostly_exposed": 6.0
+        },
+        "global 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 38.0,
+          "detected": 38.0,
+          "exposed_sum": 11.448370236142898,
+          "mostly_exposed": 3.0
+        },
+        "gated 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 38.0,
+          "detected": 38.0,
+          "exposed_sum": 11.448370236142898,
+          "mostly_exposed": 3.0
+        },
+        "global 0.05": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 38.0,
+          "detected": 38.0,
+          "exposed_sum": 11.37950841286428,
+          "mostly_exposed": 3.0
+        },
+        "gated 0.05": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 38.0,
+          "detected": 38.0,
+          "exposed_sum": 11.37950841286428,
+          "mostly_exposed": 3.0
+        }
+      }
+    },
+    {
+      "dataset": "faces-v0",
+      "clip": "pass_06",
+      "probabilities": [
+        0.9478678146891079,
+        0.9345506156804819,
+        0.9395813690490584,
+        0.9475701314913527,
+        0.9396113498924858,
+        0.8389822414623189
+      ],
+      "usage": {
+        "google": {
+          "usage": {
+            "total_input_tokens": 696,
+            "total_output_tokens": 0,
+            "total_tokens": 696,
+            "input_tokens_by_modality": [
+              {
+                "modality": "text",
+                "tokens": 483
+              },
+              {
+                "modality": "image",
+                "tokens": 198
+              },
+              {
+                "modality": "audio",
+                "tokens": 15
+              }
+            ]
+          }
+        }
+      },
+      "metrics": {
+        "default": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 24.0,
+          "detected": 23.0,
+          "exposed_sum": 6.950423798245908,
+          "mostly_exposed": 1.0
+        },
+        "global 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 24.0,
+          "detected": 24.0,
+          "exposed_sum": 6.294909092363556,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 24.0,
+          "detected": 24.0,
+          "exposed_sum": 6.294909092363556,
+          "mostly_exposed": 0.0
+        },
+        "global 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 24.0,
+          "detected": 24.0,
+          "exposed_sum": 6.294909092363556,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 24.0,
+          "detected": 24.0,
+          "exposed_sum": 6.294909092363556,
+          "mostly_exposed": 0.0
+        },
+        "global 0.10": {
+          "unmatched_boxes": 1.0,
+          "minor_frames": 24.0,
+          "detected": 24.0,
+          "exposed_sum": 6.294909092363556,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.10": {
+          "unmatched_boxes": 1.0,
+          "minor_frames": 24.0,
+          "detected": 24.0,
+          "exposed_sum": 6.294909092363556,
+          "mostly_exposed": 0.0
+        },
+        "global 0.05": {
+          "unmatched_boxes": 5.0,
+          "minor_frames": 24.0,
+          "detected": 24.0,
+          "exposed_sum": 6.249602454935632,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.05": {
+          "unmatched_boxes": 5.0,
+          "minor_frames": 24.0,
+          "detected": 24.0,
+          "exposed_sum": 6.249602454935632,
+          "mostly_exposed": 0.0
+        }
+      }
+    },
+    {
+      "dataset": "faces-v0",
+      "clip": "pan_04",
+      "probabilities": [
+        0.9619430604667407,
+        0.7360435199942227,
+        0.8282274123752605,
+        0.8710523506205357,
+        0.941975877729494,
+        0.7802536490696274
+      ],
+      "usage": {
+        "google": {
+          "usage": {
+            "total_input_tokens": 696,
+            "total_output_tokens": 0,
+            "total_tokens": 696,
+            "input_tokens_by_modality": [
+              {
+                "modality": "text",
+                "tokens": 483
+              },
+              {
+                "modality": "image",
+                "tokens": 198
+              },
+              {
+                "modality": "audio",
+                "tokens": 15
+              }
+            ]
+          }
+        }
+      },
+      "metrics": {
+        "default": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 19.0,
+          "detected": 17.0,
+          "exposed_sum": 9.00758091992614,
+          "mostly_exposed": 2.0
+        },
+        "global 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 19.0,
+          "detected": 18.0,
+          "exposed_sum": 8.391012231807327,
+          "mostly_exposed": 1.0
+        },
+        "gated 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 19.0,
+          "detected": 18.0,
+          "exposed_sum": 8.391012231807327,
+          "mostly_exposed": 1.0
+        },
+        "global 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 19.0,
+          "detected": 19.0,
+          "exposed_sum": 7.773985775063292,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 19.0,
+          "detected": 18.0,
+          "exposed_sum": 8.391012231807327,
+          "mostly_exposed": 1.0
+        },
+        "global 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 19.0,
+          "detected": 19.0,
+          "exposed_sum": 7.773985775063292,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 19.0,
+          "detected": 18.0,
+          "exposed_sum": 8.391012231807327,
+          "mostly_exposed": 1.0
+        },
+        "global 0.05": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 19.0,
+          "detected": 19.0,
+          "exposed_sum": 7.773985775063292,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.05": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 19.0,
+          "detected": 18.0,
+          "exposed_sum": 8.391012231807327,
+          "mostly_exposed": 1.0
+        }
+      }
+    },
+    {
+      "dataset": "faces-v0",
+      "clip": "pan_05",
+      "probabilities": [
+        0.940816098174635,
+        0.33581906872966005,
+        0.7934878324964939,
+        0.9307248524179037,
+        0.9075731898430693,
+        0.7957489493311642
+      ],
+      "usage": {
+        "google": {
+          "usage": {
+            "total_input_tokens": 696,
+            "total_output_tokens": 0,
+            "total_tokens": 696,
+            "input_tokens_by_modality": [
+              {
+                "modality": "text",
+                "tokens": 483
+              },
+              {
+                "modality": "image",
+                "tokens": 198
+              },
+              {
+                "modality": "audio",
+                "tokens": 15
+              }
+            ]
+          }
+        }
+      },
+      "metrics": {
+        "default": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 9.0,
+          "detected": 6.0,
+          "exposed_sum": 5.128531236938649,
+          "mostly_exposed": 3.0
+        },
+        "global 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 9.0,
+          "detected": 6.0,
+          "exposed_sum": 5.128531236938649,
+          "mostly_exposed": 3.0
+        },
+        "gated 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 9.0,
+          "detected": 6.0,
+          "exposed_sum": 5.128531236938649,
+          "mostly_exposed": 3.0
+        },
+        "global 0.30": {
+          "unmatched_boxes": 1.0,
+          "minor_frames": 9.0,
+          "detected": 7.0,
+          "exposed_sum": 4.429692197190518,
+          "mostly_exposed": 2.0
+        },
+        "gated 0.30": {
+          "unmatched_boxes": 1.0,
+          "minor_frames": 9.0,
+          "detected": 6.0,
+          "exposed_sum": 5.128531236938649,
+          "mostly_exposed": 3.0
+        },
+        "global 0.10": {
+          "unmatched_boxes": 22.0,
+          "minor_frames": 9.0,
+          "detected": 8.0,
+          "exposed_sum": 3.7568996787042197,
+          "mostly_exposed": 1.0
+        },
+        "gated 0.10": {
+          "unmatched_boxes": 19.0,
+          "minor_frames": 9.0,
+          "detected": 7.0,
+          "exposed_sum": 4.45573871845235,
+          "mostly_exposed": 2.0
+        },
+        "global 0.05": {
+          "unmatched_boxes": 22.0,
+          "minor_frames": 9.0,
+          "detected": 9.0,
+          "exposed_sum": 3.032004399637085,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.05": {
+          "unmatched_boxes": 19.0,
+          "minor_frames": 9.0,
+          "detected": 7.0,
+          "exposed_sum": 4.45573871845235,
+          "mostly_exposed": 2.0
+        }
+      }
+    },
+    {
+      "dataset": "faces-v0",
+      "clip": "pan_06",
+      "probabilities": [
+        0.9048760262945266,
+        0.829299309323688,
+        0.8534259782044582,
+        0.8875259982448102,
+        0.8796827718662296,
+        0.7997723902393372
+      ],
+      "usage": {
+        "google": {
+          "usage": {
+            "total_input_tokens": 696,
+            "total_output_tokens": 0,
+            "total_tokens": 696,
+            "input_tokens_by_modality": [
+              {
+                "modality": "text",
+                "tokens": 483
+              },
+              {
+                "modality": "image",
+                "tokens": 198
+              },
+              {
+                "modality": "audio",
+                "tokens": 15
+              }
+            ]
+          }
+        }
+      },
+      "metrics": {
+        "default": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 12.0,
+          "detected": 9.0,
+          "exposed_sum": 5.857309539728247,
+          "mostly_exposed": 3.0
+        },
+        "global 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 12.0,
+          "detected": 11.0,
+          "exposed_sum": 4.426651695462808,
+          "mostly_exposed": 1.0
+        },
+        "gated 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 12.0,
+          "detected": 9.0,
+          "exposed_sum": 5.857309539728247,
+          "mostly_exposed": 3.0
+        },
+        "global 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 12.0,
+          "detected": 12.0,
+          "exposed_sum": 3.6900071985737286,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 12.0,
+          "detected": 9.0,
+          "exposed_sum": 5.857309539728247,
+          "mostly_exposed": 3.0
+        },
+        "global 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 12.0,
+          "detected": 12.0,
+          "exposed_sum": 3.6900071985737286,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 12.0,
+          "detected": 9.0,
+          "exposed_sum": 5.857309539728247,
+          "mostly_exposed": 3.0
+        },
+        "global 0.05": {
+          "unmatched_boxes": 1.0,
+          "minor_frames": 12.0,
+          "detected": 12.0,
+          "exposed_sum": 3.6900071985737286,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.05": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 12.0,
+          "detected": 9.0,
+          "exposed_sum": 5.857309539728247,
+          "mostly_exposed": 3.0
+        }
+      }
+    },
+    {
+      "dataset": "minor-v0",
+      "clip": "arm_01",
+      "probabilities": [
+        0.9587640161392587,
+        0.9628232590486147,
+        0.9708301622531288,
+        0.9555784454828573,
+        0.9178144282988789,
+        0.8226390089816973
+      ],
+      "usage": {
+        "google": {
+          "usage": {
+            "total_input_tokens": 696,
+            "total_output_tokens": 0,
+            "total_tokens": 696,
+            "input_tokens_by_modality": [
+              {
+                "modality": "text",
+                "tokens": 483
+              },
+              {
+                "modality": "image",
+                "tokens": 198
+              },
+              {
+                "modality": "audio",
+                "tokens": 15
+              }
+            ]
+          }
+        }
+      },
+      "metrics": {
+        "default": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 34.0,
+          "detected": 34.0,
+          "exposed_sum": 14.47700975378559,
+          "mostly_exposed": 10.0
+        },
+        "global 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 34.0,
+          "detected": 34.0,
+          "exposed_sum": 14.47700975378559,
+          "mostly_exposed": 10.0
+        },
+        "gated 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 34.0,
+          "detected": 34.0,
+          "exposed_sum": 14.47700975378559,
+          "mostly_exposed": 10.0
+        },
+        "global 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 34.0,
+          "detected": 34.0,
+          "exposed_sum": 14.47700975378559,
+          "mostly_exposed": 10.0
+        },
+        "gated 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 34.0,
+          "detected": 34.0,
+          "exposed_sum": 14.47700975378559,
+          "mostly_exposed": 10.0
+        },
+        "global 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 34.0,
+          "detected": 34.0,
+          "exposed_sum": 14.47700975378559,
+          "mostly_exposed": 10.0
+        },
+        "gated 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 34.0,
+          "detected": 34.0,
+          "exposed_sum": 14.47700975378559,
+          "mostly_exposed": 10.0
+        },
+        "global 0.05": {
+          "unmatched_boxes": 1.0,
+          "minor_frames": 34.0,
+          "detected": 34.0,
+          "exposed_sum": 12.087990400789622,
+          "mostly_exposed": 5.0
+        },
+        "gated 0.05": {
+          "unmatched_boxes": 1.0,
+          "minor_frames": 34.0,
+          "detected": 34.0,
+          "exposed_sum": 12.087990400789622,
+          "mostly_exposed": 5.0
+        }
+      }
+    },
+    {
+      "dataset": "minor-v0",
+      "clip": "arm_05",
+      "probabilities": [
+        0.9353849091876217,
+        0.947209544816232,
+        0.949113832788343,
+        0.9586632293431945,
+        0.935311780398616,
+        0.8697845991876852
+      ],
+      "usage": {
+        "google": {
+          "usage": {
+            "total_input_tokens": 696,
+            "total_output_tokens": 0,
+            "total_tokens": 696,
+            "input_tokens_by_modality": [
+              {
+                "modality": "text",
+                "tokens": 483
+              },
+              {
+                "modality": "image",
+                "tokens": 198
+              },
+              {
+                "modality": "audio",
+                "tokens": 15
+              }
+            ]
+          }
+        }
+      },
+      "metrics": {
+        "default": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 32.0,
+          "detected": 32.0,
+          "exposed_sum": 10.538563984180472,
+          "mostly_exposed": 8.0
+        },
+        "global 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 32.0,
+          "detected": 32.0,
+          "exposed_sum": 10.538563984180472,
+          "mostly_exposed": 8.0
+        },
+        "gated 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 32.0,
+          "detected": 32.0,
+          "exposed_sum": 10.538563984180472,
+          "mostly_exposed": 8.0
+        },
+        "global 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 32.0,
+          "detected": 32.0,
+          "exposed_sum": 10.538563984180472,
+          "mostly_exposed": 8.0
+        },
+        "gated 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 32.0,
+          "detected": 32.0,
+          "exposed_sum": 10.538563984180472,
+          "mostly_exposed": 8.0
+        },
+        "global 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 32.0,
+          "detected": 32.0,
+          "exposed_sum": 10.538563984180472,
+          "mostly_exposed": 8.0
+        },
+        "gated 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 32.0,
+          "detected": 32.0,
+          "exposed_sum": 10.538563984180472,
+          "mostly_exposed": 8.0
+        },
+        "global 0.05": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 32.0,
+          "detected": 32.0,
+          "exposed_sum": 10.538563984180472,
+          "mostly_exposed": 8.0
+        },
+        "gated 0.05": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 32.0,
+          "detected": 32.0,
+          "exposed_sum": 10.538563984180472,
+          "mostly_exposed": 8.0
+        }
+      }
+    },
+    {
+      "dataset": "minor-v0",
+      "clip": "arm_07",
+      "probabilities": [
+        0.9651809606330318,
+        0.9603663178859105,
+        0.9800036769293269,
+        0.9640001527395224,
+        0.9619758600393005,
+        0.9031262877997823
+      ],
+      "usage": {
+        "google": {
+          "usage": {
+            "total_input_tokens": 696,
+            "total_output_tokens": 0,
+            "total_tokens": 696,
+            "input_tokens_by_modality": [
+              {
+                "modality": "text",
+                "tokens": 483
+              },
+              {
+                "modality": "image",
+                "tokens": 198
+              },
+              {
+                "modality": "audio",
+                "tokens": 15
+              }
+            ]
+          }
+        }
+      },
+      "metrics": {
+        "default": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 36.0,
+          "detected": 34.0,
+          "exposed_sum": 13.506048541906411,
+          "mostly_exposed": 2.0
+        },
+        "global 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 12.2210396058883,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 12.2210396058883,
+          "mostly_exposed": 0.0
+        },
+        "global 0.30": {
+          "unmatched_boxes": 1.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 12.2210396058883,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.30": {
+          "unmatched_boxes": 1.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 12.2210396058883,
+          "mostly_exposed": 0.0
+        },
+        "global 0.10": {
+          "unmatched_boxes": 56.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 12.2210396058883,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.10": {
+          "unmatched_boxes": 56.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 12.2210396058883,
+          "mostly_exposed": 0.0
+        },
+        "global 0.05": {
+          "unmatched_boxes": 71.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 12.2210396058883,
+          "mostly_exposed": 0.0
+        },
+        "gated 0.05": {
+          "unmatched_boxes": 71.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 12.2210396058883,
+          "mostly_exposed": 0.0
+        }
+      }
+    },
+    {
+      "dataset": "minor-v0",
+      "clip": "hand_04",
+      "probabilities": [
+        0.9343428799254189,
+        0.9248666773579818,
+        0.9192236037086243,
+        0.9241986281407703,
+        0.8787825309300266,
+        0.7652012120101247
+      ],
+      "usage": {
+        "google": {
+          "usage": {
+            "total_input_tokens": 696,
+            "total_output_tokens": 0,
+            "total_tokens": 696,
+            "input_tokens_by_modality": [
+              {
+                "modality": "text",
+                "tokens": 483
+              },
+              {
+                "modality": "image",
+                "tokens": 198
+              },
+              {
+                "modality": "audio",
+                "tokens": 15
+              }
+            ]
+          }
+        }
+      },
+      "metrics": {
+        "default": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 15.372809143418104,
+          "mostly_exposed": 13.0
+        },
+        "global 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 15.372809143418104,
+          "mostly_exposed": 13.0
+        },
+        "gated 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 15.372809143418104,
+          "mostly_exposed": 13.0
+        },
+        "global 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 15.372809143418104,
+          "mostly_exposed": 13.0
+        },
+        "gated 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 15.372809143418104,
+          "mostly_exposed": 13.0
+        },
+        "global 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 15.372809143418104,
+          "mostly_exposed": 13.0
+        },
+        "gated 0.10": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 15.372809143418104,
+          "mostly_exposed": 13.0
+        },
+        "global 0.05": {
+          "unmatched_boxes": 8.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 15.372809143418104,
+          "mostly_exposed": 13.0
+        },
+        "gated 0.05": {
+          "unmatched_boxes": 8.0,
+          "minor_frames": 36.0,
+          "detected": 36.0,
+          "exposed_sum": 15.372809143418104,
+          "mostly_exposed": 13.0
+        }
+      }
+    },
+    {
+      "dataset": "minor-v0",
+      "clip": "branch_06",
+      "probabilities": [
+        0.9532664601718571,
+        0.9529054605038731,
+        0.9611971691158622,
+        0.962773937966373,
+        0.9553157959197685,
+        0.7713449955960514
+      ],
+      "usage": {
+        "google": {
+          "usage": {
+            "total_input_tokens": 696,
+            "total_output_tokens": 0,
+            "total_tokens": 696,
+            "input_tokens_by_modality": [
+              {
+                "modality": "text",
+                "tokens": 483
+              },
+              {
+                "modality": "image",
+                "tokens": 198
+              },
+              {
+                "modality": "audio",
+                "tokens": 15
+              }
+            ]
+          }
+        }
+      },
+      "metrics": {
+        "default": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 35.0,
+          "detected": 35.0,
+          "exposed_sum": 13.188797313495172,
+          "mostly_exposed": 1.0
+        },
+        "global 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 35.0,
+          "detected": 35.0,
+          "exposed_sum": 13.188797313495172,
+          "mostly_exposed": 1.0
+        },
+        "gated 0.50": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 35.0,
+          "detected": 35.0,
+          "exposed_sum": 13.188797313495172,
+          "mostly_exposed": 1.0
+        },
+        "global 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 35.0,
+          "detected": 35.0,
+          "exposed_sum": 13.188797313495172,
+          "mostly_exposed": 1.0
+        },
+        "gated 0.30": {
+          "unmatched_boxes": 0.0,
+          "minor_frames": 35.0,
+          "detected": 35.0,
+          "exposed_sum": 13.188797313495172,
+          "mostly_exposed": 1.0
+        },
+        "global 0.10": {
+          "unmatched_boxes": 1.0,
+          "minor_frames": 35.0,
+          "detected": 35.0,
+          "exposed_sum": 13.099239477610674,
+          "mostly_exposed": 1.0
+        },
+        "gated 0.10": {
+          "unmatched_boxes": 1.0,
+          "minor_frames": 35.0,
+          "detected": 35.0,
+          "exposed_sum": 13.099239477610674,
+          "mostly_exposed": 1.0
+        },
+        "global 0.05": {
+          "unmatched_boxes": 2.0,
+          "minor_frames": 35.0,
+          "detected": 35.0,
+          "exposed_sum": 13.080466761565647,
+          "mostly_exposed": 1.0
+        },
+        "gated 0.05": {
+          "unmatched_boxes": 2.0,
+          "minor_frames": 35.0,
+          "detected": 35.0,
+          "exposed_sum": 13.080466761565647,
+          "mostly_exposed": 1.0
+        }
+      }
+    }
+  ]
+}
