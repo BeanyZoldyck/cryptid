@@ -322,28 +322,9 @@
   {
     "dataset": "faces-v0",
     "clip": "pan_04",
-    "gemini_probabilities": [
-      0.9619430604667407,
-      0.7360435199942227,
-      0.8282274123752605,
-      0.8710523506205357,
-      0.941975877729494,
-      0.7802536490696274
-    ],
-    "original_major_misses": 40,
+    "gemini_probabilities": [],
+    "original_major_misses": 42,
     "frames": [
-      {
-        "category": "minor",
-        "frame": 32,
-        "visible": 0.5041,
-        "ego_score": 0.47083890438079834,
-        "gemini_probability": 0.8282274123752605,
-        "effective_threshold": 0.67416,
-        "gated_detected": false,
-        "global_detected": true,
-        "gated_coverage": 0.0,
-        "global_coverage": 0.6170264567440351
-      },
       {
         "category": "major",
         "frame": 33,
@@ -455,58 +436,15 @@
         "dsfd_score": 0.6109808683395386,
         "dsfd_detected": true,
         "dsfd_coverage": 0.6050699897575964
-      },
-      {
-        "category": "minor",
-        "frame": 73,
-        "visible": 0.5289,
-        "ego_score": 0.655078649520874,
-        "gemini_probability": 0.941975877729494,
-        "effective_threshold": 0.3,
-        "gated_detected": true,
-        "global_detected": true,
-        "gated_coverage": 0.6165686881188119,
-        "global_coverage": 0.6165686881188119
       }
     ]
   },
   {
     "dataset": "faces-v0",
     "clip": "pan_05",
-    "gemini_probabilities": [
-      0.940816098174635,
-      0.33581906872966005,
-      0.7934878324964939,
-      0.9307248524179037,
-      0.9075731898430693,
-      0.7957489493311642
-    ],
-    "original_major_misses": 28,
+    "gemini_probabilities": [],
+    "original_major_misses": 31,
     "frames": [
-      {
-        "category": "minor",
-        "frame": 37,
-        "visible": 0.6412,
-        "ego_score": 0.32887002825737,
-        "gemini_probability": 0.7934878324964939,
-        "effective_threshold": 0.67416,
-        "gated_detected": false,
-        "global_detected": true,
-        "gated_coverage": 0.0,
-        "global_coverage": 0.6988390397481307
-      },
-      {
-        "category": "minor",
-        "frame": 38,
-        "visible": 0.5573,
-        "ego_score": 0.054701149463653564,
-        "gemini_probability": 0.7934878324964939,
-        "effective_threshold": 0.67416,
-        "gated_detected": false,
-        "global_detected": false,
-        "gated_coverage": 0.0,
-        "global_coverage": 0.0
-      },
       {
         "category": "major",
         "frame": 39,
@@ -586,58 +524,15 @@
         "dsfd_score": 0.9825354814529419,
         "dsfd_detected": true,
         "dsfd_coverage": 0.5713922441195168
-      },
-      {
-        "category": "minor",
-        "frame": 67,
-        "visible": 0.5802,
-        "ego_score": 0.1394834965467453,
-        "gemini_probability": 0.9075731898430693,
-        "effective_threshold": 0.3,
-        "gated_detected": false,
-        "global_detected": false,
-        "gated_coverage": 0.0,
-        "global_coverage": 0.0
       }
     ]
   },
   {
     "dataset": "faces-v0",
     "clip": "pan_06",
-    "gemini_probabilities": [
-      0.9048760262945266,
-      0.829299309323688,
-      0.8534259782044582,
-      0.8875259982448102,
-      0.8796827718662296,
-      0.7997723902393372
-    ],
-    "original_major_misses": 22,
+    "gemini_probabilities": [],
+    "original_major_misses": 25,
     "frames": [
-      {
-        "category": "minor",
-        "frame": 40,
-        "visible": 0.569,
-        "ego_score": 0.6347178220748901,
-        "gemini_probability": 0.8534259782044582,
-        "effective_threshold": 0.67416,
-        "gated_detected": false,
-        "global_detected": true,
-        "gated_coverage": 0.0,
-        "global_coverage": 0.7124088991177598
-      },
-      {
-        "category": "minor",
-        "frame": 41,
-        "visible": 0.5086,
-        "ego_score": 0.33058056235313416,
-        "gemini_probability": 0.8534259782044582,
-        "effective_threshold": 0.67416,
-        "gated_detected": false,
-        "global_detected": true,
-        "gated_coverage": 0.0,
-        "global_coverage": 0.7366444968890796
-      },
       {
         "category": "major",
         "frame": 42,
@@ -701,18 +596,6 @@
         "dsfd_score": 0.20850500464439392,
         "dsfd_detected": false,
         "dsfd_coverage": 0.0
-      },
-      {
-        "category": "minor",
-        "frame": 64,
-        "visible": 0.5172,
-        "ego_score": 0.5526860356330872,
-        "gemini_probability": 0.8796827718662296,
-        "effective_threshold": 0.67416,
-        "gated_detected": false,
-        "global_detected": true,
-        "gated_coverage": 0.0,
-        "global_coverage": 0.7182489451476793
       }
     ]
   },
@@ -1031,7 +914,7 @@
         "visible": 0.5063,
         "ego_score": 0.5553536415100098,
         "gemini_probability": 0.9395813690490584,
-        "effective_threshold": 0.3,
+        "effective_threshold": 0.25,
         "gated_detected": true,
         "global_detected": true,
         "gated_coverage": 0.6555147058823529,
@@ -1802,7 +1685,7 @@
         "visible": 0.5512,
         "ego_score": 0.6651633977890015,
         "gemini_probability": 0.9603663178859105,
-        "effective_threshold": 0.3,
+        "effective_threshold": 0.25,
         "gated_detected": true,
         "global_detected": true,
         "gated_coverage": 0.7081258191349934,
@@ -1814,7 +1697,7 @@
         "visible": 0.5556,
         "ego_score": 0.6591028571128845,
         "gemini_probability": 0.9603663178859105,
-        "effective_threshold": 0.3,
+        "effective_threshold": 0.25,
         "gated_detected": true,
         "global_detected": true,
         "gated_coverage": 0.5768831168831169,

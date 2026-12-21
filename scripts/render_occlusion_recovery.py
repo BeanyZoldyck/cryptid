@@ -8,13 +8,15 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from benchmark_video_gate import BIN_SECONDS, GATE, PROXY, matches, video_decisions
+from benchmark_video_gate import BIN_SECONDS, PROXY, matches, video_decisions
 from cryptid.egoblur import egoblur_blur, read_frames
 from cryptid.geometry import visible_mask_frame
 from render_egoblur import write_video
 
-MAJOR_DEMOS = {"peek_03", "pass_03", "pan_07", "pan_02"}
-LOW_SCORE = 0.30
+MAJOR_DEMOS = {"peek_03", "pass_03", "pan_07", "pan_02", "pan_06"}
+DSFD_THRESHOLD = 0.30
+GEMINI_THRESHOLD = 0.85
+EGO_LOW_THRESHOLD = 0.25
 BENCHMARK = Path("benchmarks/egoblur-gen2")
 
 
@@ -42,7 +44,7 @@ def panel(output, target, title, caption):
     return np.vstack((bar, image))
 
 
-def run_clip(data, name, misses, dsfd, output, assets):
+def run_clip(data, name, misses, dsfd, output, assets, saved_decisions):
     source = data / "video" / f"{name}.mp4"
     annotations = json.loads(source.with_suffix(".json").read_text())["frames"]
     frames = read_frames(source)
@@ -54,8 +56,13 @@ def run_clip(data, name, misses, dsfd, output, assets):
     minor = any(row["category"] == "minor" for row in misses)
     probabilities = []
     if minor:
-        _, probabilities = video_decisions(source, assets / f"{name}-proxy.mp4",
-                                          int(np.ceil(len(frames) / fps / BIN_SECONDS)), PROXY)
+        bins = int(np.ceil(len(frames) / fps / BIN_SECONDS))
+        if saved_decisions is None:
+            _, probabilities = video_decisions(source, assets / f"{name}-proxy.mp4", bins, PROXY)
+        else:
+            probabilities = saved_decisions[(data.name, name)]
+            if len(probabilities) != bins:
+                raise ValueError(f"Decision window count mismatch for {source}")
 
     by_frame = {(int(row["frame"]), row["category"]) for row in misses}
     dsfd_frames = dsfd.get((data.name, name), {})
@@ -70,7 +77,7 @@ def run_clip(data, name, misses, dsfd, output, assets):
         occluders = annotation["occluders"]
         caption = f"{name} | source {i / fps:.2f}s | face {target['visible_fraction']:.0%} visible"
         if i in dsfd_frames and (major_demo or (i, "major") in by_frame):
-            alternate = result(frame, dsfd_frames[i], LOW_SCORE, target, occluders)
+            alternate = result(frame, dsfd_frames[i], DSFD_THRESHOLD, target, occluders)
             if (i, "major") in by_frame:
                 results.append({"category": "major", "frame": i, "visible": target["visible_fraction"],
                                 "dsfd_score": alternate[2], "dsfd_detected": alternate[1],
@@ -79,14 +86,14 @@ def run_clip(data, name, misses, dsfd, output, assets):
                 major_panels.append(np.hstack((
                     panel(result(frame, ego_boxes, baseline, target, occluders), target,
                           "EgoBlur default 0.674", caption),
-                    panel(alternate, target, "DSFD 0.30 | sampled L4 inference", caption),
+                    panel(alternate, target, f"DSFD {DSFD_THRESHOLD:.2f} | sampled L4 inference", caption),
                 )))
         if minor:
             probability = probabilities[int(i / fps / BIN_SECONDS)]
-            effective = LOW_SCORE if probability >= GATE else baseline
+            effective = EGO_LOW_THRESHOLD if probability >= GEMINI_THRESHOLD else baseline
             original = result(frame, ego_boxes, baseline, target, occluders)
             gated = result(frame, ego_boxes, effective, target, occluders)
-            globally_lowered = result(frame, ego_boxes, LOW_SCORE, target, occluders)
+            globally_lowered = result(frame, ego_boxes, EGO_LOW_THRESHOLD, target, occluders)
             if (i, "minor") in by_frame:
                 results.append({"category": "minor", "frame": i, "visible": target["visible_fraction"],
                                 "ego_score": globally_lowered[2], "gemini_probability": probability,
@@ -96,7 +103,7 @@ def run_clip(data, name, misses, dsfd, output, assets):
             minor_panels.append(np.hstack((
                 panel(original, target, "EgoBlur default 0.674", caption),
                 panel(gated, target, f"Gemini {probability:.2f} | EgoBlur {effective:.3f}", caption),
-                panel(globally_lowered, target, "EgoBlur global 0.30", caption),
+                panel(globally_lowered, target, f"EgoBlur global {EGO_LOW_THRESHOLD:.2f}", caption),
             )))
 
     if major_panels:
@@ -113,10 +120,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dsfd", type=Path, default=Path("data/partial-detectors/dsfd.jsonl"))
     parser.add_argument("--out", type=Path, default=Path("data/occlusion-recovery"))
+    parser.add_argument("--decisions", type=Path, help="Reuse native-video probabilities from an earlier results.json")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     assets = args.out / "proxies"
     assets.mkdir(exist_ok=True)
+    saved_decisions = None
+    if args.decisions is not None:
+        saved_decisions = {(clip["dataset"], clip["clip"]): clip["gemini_probabilities"]
+                           for clip in json.loads(args.decisions.read_text())
+                           if clip["gemini_probabilities"]}
     dsfd = {}
     with args.dsfd.open() as file:
         for line in file:
@@ -128,10 +141,13 @@ def main():
         for row in csv.DictReader(file):
             if row["dataset"] in ("faces-v0", "peek4-v0", "minor-v0") and row["undetected"] == "1":
                 if row["category"] in ("major", "minor"):
+                    # Frame-edge truncation from a pan is a major case even if half the face remains.
+                    if row["kind"] == "pan":
+                        row["category"] = "major"
                     misses.setdefault((row["dataset"], row["clip"]), []).append(row)
     results = []
     for (dataset, name), rows in sorted(misses.items()):
-        results.append(run_clip(Path("data") / dataset, name, rows, dsfd, args.out, assets))
+        results.append(run_clip(Path("data") / dataset, name, rows, dsfd, args.out, assets, saved_decisions))
         print(dataset, name, flush=True)
     (args.out / "results.json").write_text(json.dumps(results, indent=2) + "\n")
 

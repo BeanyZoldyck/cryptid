@@ -12,6 +12,9 @@ Occlusions are classed per frame by how much of the face is visible:
 - **Minor occlusion**: 50-95% visible. Most of the face shows, but part is covered (an
   arm, a hand, a branch), which may be enough for a detector to miss it.
 
+Frame-edge truncation in the pan clips counts as **major** in the recovery benchmark,
+even when more than half the face remains in frame.
+
 ## Benchmarks
 
 `benchmarks/egoblur-gen2/` holds EgoBlur Gen2's raw detections on every dataset, per-frame
