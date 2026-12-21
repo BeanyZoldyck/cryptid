@@ -1,0 +1,407 @@
+[
+  {
+    "method": "egoblur",
+    "threshold": 0.67416,
+    "negative_images": 107,
+    "negative_with_box": 6,
+    "one_sided_95_upper": 0.10767195607675922,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 98,
+        "mostly_exposed": 271,
+        "mean_covered": 0.18991820602847737
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 443,
+        "mostly_exposed": 14,
+        "mean_covered": 0.7230766953964848
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 2,
+        "mostly_exposed": 78,
+        "mean_covered": 0.017704582759716193
+      }
+    }
+  },
+  {
+    "method": "egoblur",
+    "threshold": 0.5,
+    "negative_images": 107,
+    "negative_with_box": 8,
+    "one_sided_95_upper": 0.13085904015449398,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 132,
+        "mostly_exposed": 238,
+        "mean_covered": 0.2566141572137713
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 444,
+        "mostly_exposed": 13,
+        "mean_covered": 0.7246715733675096
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 2,
+        "mostly_exposed": 78,
+        "mean_covered": 0.017704582759716193
+      }
+    }
+  },
+  {
+    "method": "egoblur",
+    "threshold": 0.3,
+    "negative_images": 107,
+    "negative_with_box": 14,
+    "one_sided_95_upper": 0.19695969447928627,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 145,
+        "mostly_exposed": 225,
+        "mean_covered": 0.2828013286672633
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 444,
+        "mostly_exposed": 13,
+        "mean_covered": 0.7247035042573595
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 13,
+        "mostly_exposed": 67,
+        "mean_covered": 0.11652953091564788
+      }
+    }
+  },
+  {
+    "method": "egoblur",
+    "threshold": 0.1,
+    "negative_images": 107,
+    "negative_with_box": 28,
+    "one_sided_95_upper": 0.3407507475434829,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 163,
+        "mostly_exposed": 194,
+        "mean_covered": 0.3515512722385102
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 444,
+        "mostly_exposed": 12,
+        "mean_covered": 0.7256384788044327
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 16,
+        "mostly_exposed": 64,
+        "mean_covered": 0.1393292822862901
+      }
+    }
+  },
+  {
+    "method": "egoblur",
+    "threshold": 0.05,
+    "negative_images": 107,
+    "negative_with_box": 33,
+    "one_sided_95_upper": 0.3899411581426384,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 178,
+        "mostly_exposed": 175,
+        "mean_covered": 0.3894575309566674
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 444,
+        "mostly_exposed": 11,
+        "mean_covered": 0.7269250134928896
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 22,
+        "mostly_exposed": 58,
+        "mean_covered": 0.19935114817550295
+      }
+    }
+  },
+  {
+    "method": "cafac",
+    "threshold": 0.67416,
+    "negative_images": 107,
+    "negative_with_box": 3,
+    "one_sided_95_upper": 0.0708684103129556,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 87,
+        "mostly_exposed": 273,
+        "mean_covered": 0.1897779209060826
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 430,
+        "mostly_exposed": 24,
+        "mean_covered": 0.7340743625515209
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 5,
+        "mostly_exposed": 75,
+        "mean_covered": 0.04126692506120345
+      }
+    }
+  },
+  {
+    "method": "cafac",
+    "threshold": 0.5,
+    "negative_images": 107,
+    "negative_with_box": 6,
+    "one_sided_95_upper": 0.10767195607675922,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 102,
+        "mostly_exposed": 254,
+        "mean_covered": 0.22437553800651577
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 432,
+        "mostly_exposed": 22,
+        "mean_covered": 0.7364267774092265
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 6,
+        "mostly_exposed": 74,
+        "mean_covered": 0.049731701312864945
+      }
+    }
+  },
+  {
+    "method": "cafac",
+    "threshold": 0.3,
+    "negative_images": 107,
+    "negative_with_box": 14,
+    "one_sided_95_upper": 0.19695969447928627,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 123,
+        "mostly_exposed": 231,
+        "mean_covered": 0.2739410716955264
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 435,
+        "mostly_exposed": 18,
+        "mean_covered": 0.7421906512238614
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 9,
+        "mostly_exposed": 72,
+        "mean_covered": 0.07150944377242559
+      }
+    }
+  },
+  {
+    "method": "cafac",
+    "threshold": 0.1,
+    "negative_images": 107,
+    "negative_with_box": 52,
+    "one_sided_95_upper": 0.5696496718054664,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 176,
+        "mostly_exposed": 174,
+        "mean_covered": 0.42329727480071294
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 444,
+        "mostly_exposed": 7,
+        "mean_covered": 0.7674742118483416
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 44,
+        "mostly_exposed": 38,
+        "mean_covered": 0.3625483777626942
+      }
+    }
+  },
+  {
+    "method": "cafac",
+    "threshold": 0.05,
+    "negative_images": 107,
+    "negative_with_box": 107,
+    "one_sided_95_upper": 1.0,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 304,
+        "mostly_exposed": 75,
+        "mean_covered": 0.7295670641716172
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 444,
+        "mostly_exposed": 0,
+        "mean_covered": 0.8418909513666425
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 64,
+        "mostly_exposed": 9,
+        "mean_covered": 0.6738148599074736
+      }
+    }
+  },
+  {
+    "method": "dsfd",
+    "threshold": 0.67416,
+    "negative_images": 107,
+    "negative_with_box": 2,
+    "one_sided_95_upper": 0.05766912172738771,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 144,
+        "mostly_exposed": 223,
+        "mean_covered": 0.28906134023065116
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 442,
+        "mostly_exposed": 10,
+        "mean_covered": 0.738650807754786
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 5,
+        "mostly_exposed": 75,
+        "mean_covered": 0.04004526041613928
+      }
+    }
+  },
+  {
+    "method": "dsfd",
+    "threshold": 0.5,
+    "negative_images": 107,
+    "negative_with_box": 4,
+    "one_sided_95_upper": 0.08350287521143122,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 163,
+        "mostly_exposed": 205,
+        "mean_covered": 0.3273470238575992
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 443,
+        "mostly_exposed": 9,
+        "mean_covered": 0.7404480098299581
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 6,
+        "mostly_exposed": 74,
+        "mean_covered": 0.04760863528810924
+      }
+    }
+  },
+  {
+    "method": "dsfd",
+    "threshold": 0.3,
+    "negative_images": 107,
+    "negative_with_box": 6,
+    "one_sided_95_upper": 0.10767195607675922,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 174,
+        "mostly_exposed": 194,
+        "mean_covered": 0.34957614082272687
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 444,
+        "mostly_exposed": 7,
+        "mean_covered": 0.7429657128834583
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 8,
+        "mostly_exposed": 72,
+        "mean_covered": 0.06224200691161244
+      }
+    }
+  },
+  {
+    "method": "dsfd",
+    "threshold": 0.1,
+    "negative_images": 107,
+    "negative_with_box": 18,
+    "one_sided_95_upper": 0.23918445540038158,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 194,
+        "mostly_exposed": 177,
+        "mean_covered": 0.394532670301274
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 444,
+        "mostly_exposed": 7,
+        "mean_covered": 0.7433381758133996
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 15,
+        "mostly_exposed": 65,
+        "mean_covered": 0.12495184506231408
+      }
+    }
+  },
+  {
+    "method": "dsfd",
+    "threshold": 0.05,
+    "negative_images": 107,
+    "negative_with_box": 73,
+    "one_sided_95_upper": 0.7563942034791961,
+    "categories": {
+      "major-object": {
+        "frames": 365,
+        "detected": 224,
+        "mostly_exposed": 131,
+        "mean_covered": 0.5042805733379222
+      },
+      "minor": {
+        "frames": 444,
+        "detected": 444,
+        "mostly_exposed": 7,
+        "mean_covered": 0.7435151339198349
+      },
+      "major-edge": {
+        "frames": 80,
+        "detected": 27,
+        "mostly_exposed": 53,
+        "mean_covered": 0.23678290502777363
+      }
+    }
+  }
+]
