@@ -8,6 +8,7 @@ import cv2
 import numpy as np
 
 from cryptid.pose import add_pose_masks, head_from_pose
+from cryptid.registration import register_masks
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -15,6 +16,32 @@ from redact_reviewed import frames, propose, render, suggest_frames, video
 
 
 class TrackingTests(unittest.TestCase):
+    def test_registration_uses_translated_background_and_both_anchors(self):
+        rng = np.random.default_rng(71)
+        background = rng.integers(0, 255, (360, 640), dtype=np.uint8)
+        background = cv2.GaussianBlur(background, (3, 3), 0)
+        clip = [cv2.warpAffine(background, np.float32([[1, 0, dx], [0, 1, dy]]), (640, 360))
+                for dx, dy in ((0, 0), (17, 7), (33, 14))]
+        left, right = (150, 100, 200, 160), (183, 114, 233, 174)
+        anchors = [[left], [], [right]]
+        masks = register_masks(iter(clip), anchors, anchors, (360, 640))
+        self.assertEqual(len(masks[1]), 1)
+        x1, y1, x2, y2 = masks[1][0]
+        self.assertAlmostEqual((x1 + x2) / 2, 192, delta=2)
+        self.assertAlmostEqual((y1 + y2) / 2, 137, delta=2)
+        self.assertEqual(masks[0], [left])
+        one_side = [[left], [], []]
+        self.assertEqual(register_masks(clip, one_side, one_side, (360, 640))[1], [])
+
+    def test_registration_rejects_a_cut_and_disagreeing_anchors(self):
+        rng = np.random.default_rng(72)
+        image = rng.integers(0, 180, (160, 256), dtype=np.uint8)
+        opposite = np.full_like(image, 255)
+        same = [[(30, 25, 65, 65)], [], [(30, 25, 65, 65)]]
+        different = [same[0], [], [(170, 100, 200, 130)]]
+        self.assertEqual(register_masks([image, opposite, image], same, same, image.shape)[1], [])
+        self.assertEqual(register_masks([image] * 3, different, different, image.shape)[1], [])
+
     def test_pose_localizes_from_shoulders_with_no_face_landmarks(self):
         points = np.zeros((17, 3))
         points[5] = (20, 68, 0.9)
@@ -161,6 +188,14 @@ class ReleaseTests(unittest.TestCase):
         entry = json.loads(review.read_text())["frames"][1]
         self.assertEqual(entry["boxes"], [[10, 12, 25, 35]])
         self.assertIs(entry["reviewed"], False)
+        with self.assertRaisesRegex(ValueError, "not reviewed"):
+            render(self.source, review, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_registration_proposals_cannot_approve_a_frame(self):
+        review = self.root / "registration-review.json"
+        propose(self.source, self.root / "ego.json", review, registration=True)
+        self.assertTrue(all(row["reviewed"] is False for row in json.loads(review.read_text())["frames"]))
         with self.assertRaisesRegex(ValueError, "not reviewed"):
             render(self.source, review, self.output)
         self.assertFalse(self.output.exists())

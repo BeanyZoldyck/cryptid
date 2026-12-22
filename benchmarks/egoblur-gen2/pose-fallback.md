@@ -59,6 +59,8 @@ using them to cover the edges. This improves the mask when pose can see
 face or body landmarks. It does not solve long intervals with no usable
 landmarks or heavy motion blur. See the [raw counts](pose-fallback.json),
 including total coverage, zero-coverage counts, and spill.
+The [background-registration follow-up](background-registration.md) tests
+the 300 frames that pose still leaves entirely uncovered.
 
 The actual CLI produced 892 FaceOcc1 review records with pose enabled.
 Export rejected the unreviewed plan at frame 0 and created no MP4. The

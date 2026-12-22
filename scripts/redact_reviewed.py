@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 import cv2
 
 from cryptid.pose import add_pose_masks
+from cryptid.registration import register_masks
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 
 
@@ -86,7 +87,7 @@ def clip_proposals(source, predictions):
     return secondary
 
 
-def propose(source, detections, output, dsfd=None, heads=None, *, whole_head=False, pose=None):
+def propose(source, detections, output, dsfd=None, heads=None, *, whole_head=False, pose=None, registration=False):
     saved = json.loads(detections.read_text())
     head_boxes = clip_proposals(source, heads)
     if whole_head and not head_boxes:
@@ -100,12 +101,21 @@ def propose(source, detections, output, dsfd=None, heads=None, *, whole_head=Fal
         if not anchors or (count > 0 and len(anchors) != count) or not math.isfinite(fps) or fps <= 0:
             raise ValueError("Expected an anchor record for every source frame and a positive frame rate")
         entries = list(suggest_frames(capture, anchors, (height, width, 3)))
-    if whole_head or pose is not None:
+    if whole_head or pose is not None or registration:
         masks = [entry["boxes"] for entry in entries]
         if whole_head:
             masks = add_whole_head_masks(masks, head_boxes, (height, width))
         if pose is not None:
             masks = add_pose_masks(masks, clip_proposals(source, pose), (height, width))
+        if registration:
+            with video(source) as capture:
+                def original_frames():
+                    for frame, entry in zip(frames(capture), entries, strict=True):
+                        if frame_digest(frame) != entry["sha256"]:
+                            raise ValueError("Source changed during background registration")
+                        yield frame
+
+                masks = register_masks(original_frames(), anchors, masks, (height, width))
         for entry, boxes in zip(entries, masks, strict=True):
             entry["boxes"] = boxes
     review = {"version": 1, "width": width, "height": height, "fps": fps, "frames": entries}
@@ -211,6 +221,8 @@ def main():
     suggest.add_argument("--pose", type=Path, help="optional pose-derived XYXY rectangles by source stem")
     suggest.add_argument("--whole-head", action="store_true",
                          help="retain padded head boxes even when a tight face mask exists")
+    suggest.add_argument("--register-background", action="store_true",
+                         help="propose masks where background-aligned detections agree across a gap")
     release = commands.add_parser("render", help="export opaque masks from a completed review")
     release.add_argument("source", type=Path)
     release.add_argument("review", type=Path)
@@ -224,7 +236,7 @@ def main():
     try:
         if args.command == "propose":
             propose(args.source, args.detections, args.output, args.dsfd, args.heads,
-                    whole_head=args.whole_head, pose=args.pose)
+                    whole_head=args.whole_head, pose=args.pose, registration=args.register_background)
         elif args.command == "render":
             render(args.source, args.review, args.output)
         else:

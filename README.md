@@ -12,6 +12,9 @@ around detected heads that already have a tight face box.
 Use `--pose pose.jsonl` to include independent person-pose candidates
 for review. See the [pose fallback benchmark](benchmarks/egoblur-gen2/pose-fallback.md)
 for the coverage and spill trade-off.
+Use `--register-background` to propose masks where background-aligned
+detections on both sides of a gap agree. See the
+[registration benchmark](benchmarks/egoblur-gen2/background-registration.md).
 
 ```sh
 uv run python scripts/redact_reviewed.py propose input.mp4 egoblur.json review.json
