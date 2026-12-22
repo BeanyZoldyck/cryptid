@@ -87,6 +87,8 @@ complete annotation coverage on these videos, not an independent
 generalization result for that margin. Mask area outside the single target
 rectangle can include other faces that OTB does not annotate. The moving
 slit and whip counterexamples still have zero-coverage frames in this mode.
+The [independent pose fallback](pose-fallback.md) tests those remaining
+misses and evaluates complete rectangle coverage on a separate holdout.
 
 See the [real-video counts](reviewed-tracking-otb.json).
 

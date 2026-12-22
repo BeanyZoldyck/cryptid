@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 
 import cv2
 
+from cryptid.pose import add_pose_masks
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 
 
@@ -85,7 +86,7 @@ def clip_proposals(source, predictions):
     return secondary
 
 
-def propose(source, detections, output, dsfd=None, heads=None, *, whole_head=False):
+def propose(source, detections, output, dsfd=None, heads=None, *, whole_head=False, pose=None):
     saved = json.loads(detections.read_text())
     head_boxes = clip_proposals(source, heads)
     if whole_head and not head_boxes:
@@ -99,8 +100,12 @@ def propose(source, detections, output, dsfd=None, heads=None, *, whole_head=Fal
         if not anchors or (count > 0 and len(anchors) != count) or not math.isfinite(fps) or fps <= 0:
             raise ValueError("Expected an anchor record for every source frame and a positive frame rate")
         entries = list(suggest_frames(capture, anchors, (height, width, 3)))
-    if whole_head:
-        masks = add_whole_head_masks([entry["boxes"] for entry in entries], head_boxes, (height, width))
+    if whole_head or pose is not None:
+        masks = [entry["boxes"] for entry in entries]
+        if whole_head:
+            masks = add_whole_head_masks(masks, head_boxes, (height, width))
+        if pose is not None:
+            masks = add_pose_masks(masks, clip_proposals(source, pose), (height, width))
         for entry, boxes in zip(entries, masks, strict=True):
             entry["boxes"] = boxes
     review = {"version": 1, "width": width, "height": height, "fps": fps, "frames": entries}
@@ -203,6 +208,7 @@ def main():
     suggest.add_argument("output", type=Path)
     suggest.add_argument("--dsfd", type=Path, help="optional DSFD JSONL proposals keyed by source stem")
     suggest.add_argument("--heads", type=Path, help="optional head JSONL proposals keyed by source stem")
+    suggest.add_argument("--pose", type=Path, help="optional pose-derived XYXY rectangles by source stem")
     suggest.add_argument("--whole-head", action="store_true",
                          help="retain padded head boxes even when a tight face mask exists")
     release = commands.add_parser("render", help="export opaque masks from a completed review")
@@ -217,7 +223,8 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "propose":
-            propose(args.source, args.detections, args.output, args.dsfd, args.heads, whole_head=args.whole_head)
+            propose(args.source, args.detections, args.output, args.dsfd, args.heads,
+                    whole_head=args.whole_head, pose=args.pose)
         elif args.command == "render":
             render(args.source, args.review, args.output)
         else:

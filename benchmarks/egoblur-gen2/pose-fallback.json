@@ -1,0 +1,782 @@
+{
+  "stress": {
+    "faces-v0": {
+      "default ellipse": {
+        "targets": 814,
+        "box_hits": 481,
+        "fully_masked": 0,
+        "zero_coverage": 333,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 4854991,
+        "outside_face_pixels": 149195,
+        "frame_pixels": 187545600
+      },
+      "3-frame bridge ellipse": {
+        "targets": 814,
+        "box_hits": 481,
+        "fully_masked": 0,
+        "zero_coverage": 333,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 4850570,
+        "outside_face_pixels": 223742,
+        "frame_pixels": 187545600
+      },
+      "3-frame bridge box": {
+        "targets": 814,
+        "box_hits": 481,
+        "fully_masked": 0,
+        "zero_coverage": 333,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 3153992,
+        "outside_face_pixels": 699130,
+        "frame_pixels": 187545600
+      },
+      "3-frame bridge padded box": {
+        "targets": 814,
+        "box_hits": 481,
+        "fully_masked": 371,
+        "zero_coverage": 309,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 2265861,
+        "outside_face_pixels": 7401465,
+        "frame_pixels": 187545600
+      },
+      "15-frame bridge padded box": {
+        "targets": 814,
+        "box_hits": 502,
+        "fully_masked": 393,
+        "zero_coverage": 289,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 2056931,
+        "outside_face_pixels": 7690232,
+        "frame_pixels": 187545600
+      },
+      "3-frame hold padded box": {
+        "targets": 814,
+        "box_hits": 529,
+        "fully_masked": 413,
+        "zero_coverage": 267,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 1826266,
+        "outside_face_pixels": 8050825,
+        "frame_pixels": 187545600
+      },
+      "global 0.25 padded box": {
+        "targets": 814,
+        "box_hits": 556,
+        "fully_masked": 406,
+        "zero_coverage": 237,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 1487615,
+        "outside_face_pixels": 9000907,
+        "frame_pixels": 187545600
+      },
+      "oracle proposal padded box": {
+        "targets": 814,
+        "box_hits": 599,
+        "fully_masked": 428,
+        "zero_coverage": 215,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 1175846,
+        "outside_face_pixels": 4194430,
+        "frame_pixels": 187545600
+      },
+      "flow with EgoBlur": {
+        "targets": 814,
+        "box_hits": 649,
+        "fully_masked": 505,
+        "zero_coverage": 161,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 969944,
+        "outside_face_pixels": 7979235,
+        "frame_pixels": 187545600
+      },
+      "flow with EgoBlur and DSFD": {
+        "targets": 814,
+        "box_hits": 743,
+        "fully_masked": 555,
+        "zero_coverage": 59,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 325861,
+        "outside_face_pixels": 10735185,
+        "frame_pixels": 187545600
+      },
+      "flow with EgoBlur, DSFD and heads": {
+        "targets": 814,
+        "box_hits": 738,
+        "fully_masked": 580,
+        "zero_coverage": 21,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 198343,
+        "outside_face_pixels": 14687847,
+        "frame_pixels": 187545600
+      },
+      "flow plus whole-head envelopes": {
+        "targets": 814,
+        "box_hits": 738,
+        "fully_masked": 722,
+        "zero_coverage": 21,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 91322,
+        "outside_face_pixels": 38241200,
+        "frame_pixels": 187545600
+      },
+      "flow plus whole-head and pose": {
+        "targets": 814,
+        "box_hits": 738,
+        "fully_masked": 722,
+        "zero_coverage": 21,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 90846,
+        "outside_face_pixels": 38727878,
+        "frame_pixels": 187545600
+      },
+      "pose on previously zero-coverage frames": {
+        "targets": 21,
+        "box_hits": 0,
+        "fully_masked": 0,
+        "zero_coverage": 21,
+        "visible_pixels": 55757,
+        "exposed_pixels": 55757,
+        "outside_face_pixels": 129518,
+        "frame_pixels": 4838400,
+        "baseline_outside_face_pixels": 129518
+      },
+      "flow plus all pose candidates": {
+        "targets": 814,
+        "box_hits": 738,
+        "fully_masked": 728,
+        "zero_coverage": 21,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 84814,
+        "outside_face_pixels": 42690762,
+        "frame_pixels": 187545600
+      },
+      "all pose on previously zero-coverage frames": {
+        "targets": 21,
+        "box_hits": 0,
+        "fully_masked": 0,
+        "zero_coverage": 21,
+        "visible_pixels": 55757,
+        "exposed_pixels": 55757,
+        "outside_face_pixels": 129518,
+        "frame_pixels": 4838400,
+        "baseline_outside_face_pixels": 129518
+      }
+    },
+    "slit-v0": {
+      "default ellipse": {
+        "targets": 618,
+        "box_hits": 128,
+        "fully_masked": 5,
+        "zero_coverage": 490,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 2033385,
+        "outside_face_pixels": 1388093,
+        "frame_pixels": 142387200
+      },
+      "3-frame bridge ellipse": {
+        "targets": 618,
+        "box_hits": 131,
+        "fully_masked": 5,
+        "zero_coverage": 487,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 2013780,
+        "outside_face_pixels": 1445433,
+        "frame_pixels": 142387200
+      },
+      "3-frame bridge box": {
+        "targets": 618,
+        "box_hits": 131,
+        "fully_masked": 5,
+        "zero_coverage": 487,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1907193,
+        "outside_face_pixels": 1968890,
+        "frame_pixels": 142387200
+      },
+      "3-frame bridge padded box": {
+        "targets": 618,
+        "box_hits": 131,
+        "fully_masked": 58,
+        "zero_coverage": 487,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1828624,
+        "outside_face_pixels": 3262160,
+        "frame_pixels": 142387200
+      },
+      "15-frame bridge padded box": {
+        "targets": 618,
+        "box_hits": 141,
+        "fully_masked": 65,
+        "zero_coverage": 477,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1771553,
+        "outside_face_pixels": 3619679,
+        "frame_pixels": 142387200
+      },
+      "3-frame hold padded box": {
+        "targets": 618,
+        "box_hits": 226,
+        "fully_masked": 109,
+        "zero_coverage": 392,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1297622,
+        "outside_face_pixels": 5817623,
+        "frame_pixels": 142387200
+      },
+      "global 0.25 padded box": {
+        "targets": 618,
+        "box_hits": 207,
+        "fully_masked": 90,
+        "zero_coverage": 419,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1446798,
+        "outside_face_pixels": 7134665,
+        "frame_pixels": 142387200
+      },
+      "oracle proposal padded box": {
+        "targets": 618,
+        "box_hits": 267,
+        "fully_masked": 116,
+        "zero_coverage": 370,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1170031,
+        "outside_face_pixels": 7006675,
+        "frame_pixels": 142387200
+      },
+      "flow with EgoBlur": {
+        "targets": 618,
+        "box_hits": 267,
+        "fully_masked": 168,
+        "zero_coverage": 351,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1277873,
+        "outside_face_pixels": 8651692,
+        "frame_pixels": 142387200
+      },
+      "flow with EgoBlur and DSFD": {
+        "targets": 618,
+        "box_hits": 322,
+        "fully_masked": 217,
+        "zero_coverage": 296,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1091914,
+        "outside_face_pixels": 14811415,
+        "frame_pixels": 142387200
+      },
+      "flow with EgoBlur, DSFD and heads": {
+        "targets": 618,
+        "box_hits": 330,
+        "fully_masked": 224,
+        "zero_coverage": 283,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1083206,
+        "outside_face_pixels": 15477185,
+        "frame_pixels": 142387200
+      },
+      "flow plus whole-head envelopes": {
+        "targets": 618,
+        "box_hits": 330,
+        "fully_masked": 235,
+        "zero_coverage": 283,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1079097,
+        "outside_face_pixels": 17443951,
+        "frame_pixels": 142387200
+      },
+      "flow plus whole-head and pose": {
+        "targets": 618,
+        "box_hits": 335,
+        "fully_masked": 237,
+        "zero_coverage": 277,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1056652,
+        "outside_face_pixels": 17756387,
+        "frame_pixels": 142387200
+      },
+      "pose on previously zero-coverage frames": {
+        "targets": 283,
+        "box_hits": 5,
+        "fully_masked": 2,
+        "zero_coverage": 277,
+        "visible_pixels": 1046787,
+        "exposed_pixels": 1024342,
+        "outside_face_pixels": 2046171,
+        "frame_pixels": 65203200,
+        "baseline_outside_face_pixels": 1770049
+      },
+      "flow plus all pose candidates": {
+        "targets": 618,
+        "box_hits": 335,
+        "fully_masked": 260,
+        "zero_coverage": 277,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 1050310,
+        "outside_face_pixels": 19080742,
+        "frame_pixels": 142387200
+      },
+      "all pose on previously zero-coverage frames": {
+        "targets": 283,
+        "box_hits": 5,
+        "fully_masked": 2,
+        "zero_coverage": 277,
+        "visible_pixels": 1046787,
+        "exposed_pixels": 1024342,
+        "outside_face_pixels": 2178661,
+        "frame_pixels": 65203200,
+        "baseline_outside_face_pixels": 1770049
+      }
+    },
+    "speed-v0": {
+      "default ellipse": {
+        "targets": 10,
+        "box_hits": 4,
+        "fully_masked": 0,
+        "zero_coverage": 6,
+        "visible_pixels": 343440,
+        "exposed_pixels": 244134,
+        "outside_face_pixels": 663,
+        "frame_pixels": 2304000
+      },
+      "3-frame bridge ellipse": {
+        "targets": 10,
+        "box_hits": 4,
+        "fully_masked": 0,
+        "zero_coverage": 6,
+        "visible_pixels": 343440,
+        "exposed_pixels": 244134,
+        "outside_face_pixels": 663,
+        "frame_pixels": 2304000
+      },
+      "3-frame bridge box": {
+        "targets": 10,
+        "box_hits": 4,
+        "fully_masked": 0,
+        "zero_coverage": 6,
+        "visible_pixels": 343440,
+        "exposed_pixels": 218510,
+        "outside_face_pixels": 2608,
+        "frame_pixels": 2304000
+      },
+      "3-frame bridge padded box": {
+        "targets": 10,
+        "box_hits": 4,
+        "fully_masked": 4,
+        "zero_coverage": 6,
+        "visible_pixels": 343440,
+        "exposed_pixels": 206064,
+        "outside_face_pixels": 46889,
+        "frame_pixels": 2304000
+      },
+      "15-frame bridge padded box": {
+        "targets": 10,
+        "box_hits": 4,
+        "fully_masked": 4,
+        "zero_coverage": 6,
+        "visible_pixels": 343440,
+        "exposed_pixels": 206064,
+        "outside_face_pixels": 46889,
+        "frame_pixels": 2304000
+      },
+      "3-frame hold padded box": {
+        "targets": 10,
+        "box_hits": 7,
+        "fully_masked": 7,
+        "zero_coverage": 3,
+        "visible_pixels": 343440,
+        "exposed_pixels": 103032,
+        "outside_face_pixels": 87857,
+        "frame_pixels": 2304000
+      },
+      "global 0.25 padded box": {
+        "targets": 10,
+        "box_hits": 4,
+        "fully_masked": 4,
+        "zero_coverage": 6,
+        "visible_pixels": 343440,
+        "exposed_pixels": 206064,
+        "outside_face_pixels": 49433,
+        "frame_pixels": 2304000
+      },
+      "oracle proposal padded box": {
+        "targets": 10,
+        "box_hits": 5,
+        "fully_masked": 5,
+        "zero_coverage": 5,
+        "visible_pixels": 343440,
+        "exposed_pixels": 171720,
+        "outside_face_pixels": 119185,
+        "frame_pixels": 2304000
+      },
+      "flow with EgoBlur": {
+        "targets": 10,
+        "box_hits": 7,
+        "fully_masked": 7,
+        "zero_coverage": 3,
+        "visible_pixels": 343440,
+        "exposed_pixels": 103032,
+        "outside_face_pixels": 97397,
+        "frame_pixels": 2304000
+      },
+      "flow with EgoBlur and DSFD": {
+        "targets": 10,
+        "box_hits": 8,
+        "fully_masked": 8,
+        "zero_coverage": 2,
+        "visible_pixels": 343440,
+        "exposed_pixels": 68688,
+        "outside_face_pixels": 210860,
+        "frame_pixels": 2304000
+      },
+      "flow with EgoBlur, DSFD and heads": {
+        "targets": 10,
+        "box_hits": 8,
+        "fully_masked": 8,
+        "zero_coverage": 2,
+        "visible_pixels": 343440,
+        "exposed_pixels": 68688,
+        "outside_face_pixels": 229406,
+        "frame_pixels": 2304000
+      },
+      "flow plus whole-head envelopes": {
+        "targets": 10,
+        "box_hits": 8,
+        "fully_masked": 8,
+        "zero_coverage": 2,
+        "visible_pixels": 343440,
+        "exposed_pixels": 68688,
+        "outside_face_pixels": 438795,
+        "frame_pixels": 2304000
+      },
+      "flow plus whole-head and pose": {
+        "targets": 10,
+        "box_hits": 8,
+        "fully_masked": 8,
+        "zero_coverage": 2,
+        "visible_pixels": 343440,
+        "exposed_pixels": 68688,
+        "outside_face_pixels": 438795,
+        "frame_pixels": 2304000
+      },
+      "flow plus all pose candidates": {
+        "targets": 10,
+        "box_hits": 8,
+        "fully_masked": 8,
+        "zero_coverage": 2,
+        "visible_pixels": 343440,
+        "exposed_pixels": 68688,
+        "outside_face_pixels": 477733,
+        "frame_pixels": 2304000
+      },
+      "pose on previously zero-coverage frames": {
+        "targets": 2,
+        "box_hits": 0,
+        "fully_masked": 0,
+        "zero_coverage": 2,
+        "visible_pixels": 68688,
+        "exposed_pixels": 68688,
+        "outside_face_pixels": 0,
+        "frame_pixels": 460800,
+        "baseline_outside_face_pixels": 0
+      },
+      "all pose on previously zero-coverage frames": {
+        "targets": 2,
+        "box_hits": 0,
+        "fully_masked": 0,
+        "zero_coverage": 2,
+        "visible_pixels": 68688,
+        "exposed_pixels": 68688,
+        "outside_face_pixels": 0,
+        "frame_pixels": 460800,
+        "baseline_outside_face_pixels": 0
+      }
+    }
+  },
+  "holdout": {
+    "FaceOcc1": {
+      "default ellipse": {
+        "targets": 892,
+        "box_hits": 786,
+        "fully_masked": 0,
+        "zero_coverage": 106,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 10503977,
+        "outside_face_pixels": 356,
+        "frame_pixels": 90427392
+      },
+      "3-frame bridge ellipse": {
+        "targets": 892,
+        "box_hits": 794,
+        "fully_masked": 0,
+        "zero_coverage": 98,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 10460818,
+        "outside_face_pixels": 356,
+        "frame_pixels": 90427392
+      },
+      "3-frame bridge box": {
+        "targets": 892,
+        "box_hits": 794,
+        "fully_masked": 0,
+        "zero_coverage": 98,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 8996898,
+        "outside_face_pixels": 1426,
+        "frame_pixels": 90427392
+      },
+      "3-frame bridge padded box": {
+        "targets": 892,
+        "box_hits": 794,
+        "fully_masked": 0,
+        "zero_coverage": 98,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 6112364,
+        "outside_face_pixels": 61333,
+        "frame_pixels": 90427392
+      },
+      "15-frame bridge padded box": {
+        "targets": 892,
+        "box_hits": 811,
+        "fully_masked": 0,
+        "zero_coverage": 81,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 5949040,
+        "outside_face_pixels": 61333,
+        "frame_pixels": 90427392
+      },
+      "3-frame hold padded box": {
+        "targets": 892,
+        "box_hits": 812,
+        "fully_masked": 0,
+        "zero_coverage": 80,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 5935235,
+        "outside_face_pixels": 61333,
+        "frame_pixels": 90427392
+      },
+      "global 0.25 padded box": {
+        "targets": 892,
+        "box_hits": 827,
+        "fully_masked": 0,
+        "zero_coverage": 65,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 5795772,
+        "outside_face_pixels": 74486,
+        "frame_pixels": 90427392
+      },
+      "oracle proposal padded box": {
+        "targets": 892,
+        "box_hits": 881,
+        "fully_masked": 4,
+        "zero_coverage": 11,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 4784855,
+        "outside_face_pixels": 518456,
+        "frame_pixels": 90427392
+      },
+      "flow with EgoBlur": {
+        "targets": 892,
+        "box_hits": 844,
+        "fully_masked": 0,
+        "zero_coverage": 41,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 5485749,
+        "outside_face_pixels": 176463,
+        "frame_pixels": 90427392
+      },
+      "flow with EgoBlur and DSFD": {
+        "targets": 892,
+        "box_hits": 892,
+        "fully_masked": 0,
+        "zero_coverage": 0,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 4624987,
+        "outside_face_pixels": 140025,
+        "frame_pixels": 90427392
+      },
+      "flow with EgoBlur, DSFD and heads": {
+        "targets": 892,
+        "box_hits": 892,
+        "fully_masked": 0,
+        "zero_coverage": 0,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 4624987,
+        "outside_face_pixels": 140025,
+        "frame_pixels": 90427392
+      },
+      "flow plus whole-head envelopes": {
+        "targets": 892,
+        "box_hits": 892,
+        "fully_masked": 449,
+        "zero_coverage": 0,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 1435141,
+        "outside_face_pixels": 8141579,
+        "frame_pixels": 90427392
+      },
+      "flow plus whole-head and pose": {
+        "targets": 892,
+        "box_hits": 892,
+        "fully_masked": 449,
+        "zero_coverage": 0,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 1435141,
+        "outside_face_pixels": 8141579,
+        "frame_pixels": 90427392
+      },
+      "flow plus all pose candidates": {
+        "targets": 892,
+        "box_hits": 892,
+        "fully_masked": 540,
+        "zero_coverage": 0,
+        "visible_pixels": 15764560,
+        "exposed_pixels": 413884,
+        "outside_face_pixels": 9298004,
+        "frame_pixels": 90427392
+      }
+    },
+    "FaceOcc2": {
+      "default ellipse": {
+        "targets": 812,
+        "box_hits": 769,
+        "fully_masked": 0,
+        "zero_coverage": 43,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 2044430,
+        "outside_face_pixels": 55739,
+        "frame_pixels": 62361600
+      },
+      "3-frame bridge ellipse": {
+        "targets": 812,
+        "box_hits": 774,
+        "fully_masked": 0,
+        "zero_coverage": 38,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 2023226,
+        "outside_face_pixels": 55852,
+        "frame_pixels": 62361600
+      },
+      "3-frame bridge box": {
+        "targets": 812,
+        "box_hits": 774,
+        "fully_masked": 6,
+        "zero_coverage": 38,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 1144399,
+        "outside_face_pixels": 160078,
+        "frame_pixels": 62361600
+      },
+      "3-frame bridge padded box": {
+        "targets": 812,
+        "box_hits": 774,
+        "fully_masked": 456,
+        "zero_coverage": 38,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 380663,
+        "outside_face_pixels": 1366788,
+        "frame_pixels": 62361600
+      },
+      "15-frame bridge padded box": {
+        "targets": 812,
+        "box_hits": 786,
+        "fully_masked": 461,
+        "zero_coverage": 26,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 306900,
+        "outside_face_pixels": 1382083,
+        "frame_pixels": 62361600
+      },
+      "3-frame hold padded box": {
+        "targets": 812,
+        "box_hits": 786,
+        "fully_masked": 460,
+        "zero_coverage": 26,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 306304,
+        "outside_face_pixels": 1389560,
+        "frame_pixels": 62361600
+      },
+      "global 0.25 padded box": {
+        "targets": 812,
+        "box_hits": 787,
+        "fully_masked": 462,
+        "zero_coverage": 25,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 303453,
+        "outside_face_pixels": 1417568,
+        "frame_pixels": 62361600
+      },
+      "oracle proposal padded box": {
+        "targets": 812,
+        "box_hits": 806,
+        "fully_masked": 464,
+        "zero_coverage": 6,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 207743,
+        "outside_face_pixels": 1433089,
+        "frame_pixels": 62361600
+      },
+      "flow with EgoBlur": {
+        "targets": 812,
+        "box_hits": 812,
+        "fully_masked": 495,
+        "zero_coverage": 0,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 125717,
+        "outside_face_pixels": 1523337,
+        "frame_pixels": 62361600
+      },
+      "flow with EgoBlur and DSFD": {
+        "targets": 812,
+        "box_hits": 812,
+        "fully_masked": 465,
+        "zero_coverage": 0,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 137661,
+        "outside_face_pixels": 1770968,
+        "frame_pixels": 62361600
+      },
+      "flow with EgoBlur, DSFD and heads": {
+        "targets": 812,
+        "box_hits": 812,
+        "fully_masked": 471,
+        "zero_coverage": 0,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 135689,
+        "outside_face_pixels": 2228734,
+        "frame_pixels": 62361600
+      },
+      "flow plus whole-head envelopes": {
+        "targets": 812,
+        "box_hits": 812,
+        "fully_masked": 753,
+        "zero_coverage": 0,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 25249,
+        "outside_face_pixels": 11451274,
+        "frame_pixels": 62361600
+      },
+      "flow plus whole-head and pose": {
+        "targets": 812,
+        "box_hits": 812,
+        "fully_masked": 753,
+        "zero_coverage": 0,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 25249,
+        "outside_face_pixels": 11451274,
+        "frame_pixels": 62361600
+      },
+      "flow plus all pose candidates": {
+        "targets": 812,
+        "box_hits": 812,
+        "fully_masked": 805,
+        "zero_coverage": 0,
+        "visible_pixels": 5521997,
+        "exposed_pixels": 913,
+        "outside_face_pixels": 12611597,
+        "frame_pixels": 62361600
+      }
+    }
+  }
+}

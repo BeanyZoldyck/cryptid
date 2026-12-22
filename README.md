@@ -9,6 +9,9 @@ Use saved EgoBlur detections to propose opaque face masks. The optional DSFD
 and head inputs add candidate anchors for faces EgoBlur misses.
 With `--heads heads.jsonl --whole-head`, it also proposes larger masks
 around detected heads that already have a tight face box.
+Use `--pose pose.jsonl` to include independent person-pose candidates
+for review. See the [pose fallback benchmark](benchmarks/egoblur-gen2/pose-fallback.md)
+for the coverage and spill trade-off.
 
 ```sh
 uv run python scripts/redact_reviewed.py propose input.mp4 egoblur.json review.json

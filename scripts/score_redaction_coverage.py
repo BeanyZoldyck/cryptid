@@ -10,6 +10,7 @@ import numpy as np
 from benchmark_video_gate import matches
 from cryptid.egoblur import egoblur_mask, read_frames
 from cryptid.geometry import visible_mask_frame
+from cryptid.pose import add_pose_masks
 from cryptid.temporal import overlap, pad_boxes, select_boxes
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 from render_occlusion_recovery import DSFD_THRESHOLD, EGO_LOW_THRESHOLD
@@ -50,7 +51,7 @@ def score_spill(stats, mask, any_face):
     })
 
 
-def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, clips=None):
+def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, poses=None, clips=None):
     stats = defaultdict(Counter)
     manifest = json.loads((data / "manifest.json").read_text())
     for clip in manifest["videos"]:
@@ -74,12 +75,24 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, cl
             if secondary is not None:
                 candidates["flow with EgoBlur and DSFD"] = track_masks(images, detection_anchors(detection, secondary))
             head_boxes = (heads or {}).get((data.name, name))
+            pose_boxes = None
+            if poses is not None:
+                pose_boxes = poses.get((data.name, name))
+                if head_boxes is None or pose_boxes is None:
+                    raise ValueError(f"Pose comparison needs both head and pose records for {name}")
             if head_boxes is not None:
                 fused = track_masks(
                     images, detection_anchors(detection, secondary, head_boxes)
                 )
                 candidates["flow with EgoBlur, DSFD and heads"] = fused
-                candidates["flow plus whole-head envelopes"] = add_whole_head_masks(fused, head_boxes, shape)
+                whole = add_whole_head_masks(fused, head_boxes, shape)
+                candidates["flow plus whole-head envelopes"] = whole
+                if pose_boxes is not None:
+                    if set(pose_boxes) != set(range(len(whole))):
+                        raise ValueError(f"Pose comparison needs one inference record per frame of {name}")
+                    candidates["flow plus whole-head and pose"] = add_pose_masks(whole, pose_boxes, shape,
+                                                                                 distinct=True)
+                    candidates["flow plus all pose candidates"] = add_pose_masks(whole, pose_boxes, shape)
         for index, (annotation, raw, clean, filled, long_filled, extended, lowered) in enumerate(zip(
             annotations, detection["frames"], default, bridge, long_bridge, holds, low, strict=True
         )):
@@ -110,11 +123,23 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, cl
             for method, boxes, mask in variants:
                 score_face(stats[method], any(matches(box, target) for box in boxes), visible, mask)
                 score_spill(stats[method], mask, any_face)
+            whole_head_mask = None
             for method, by_frame in candidates.items():
                 boxes = by_frame[index]
                 mask = box_mask(shape, boxes, 0)
                 score_face(stats[method], any(matches(box, target) for box in boxes), visible, mask)
                 score_spill(stats[method], mask, any_face)
+                if method == "flow plus whole-head envelopes":
+                    whole_head_mask = mask
+                elif method in ("flow plus whole-head and pose", "flow plus all pose candidates") and not (
+                    whole_head_mask & visible
+                ).any():
+                    label = ("pose on previously zero-coverage frames" if method == "flow plus whole-head and pose"
+                             else "all pose on previously zero-coverage frames")
+                    subset = stats[label]
+                    score_face(subset, any(matches(box, target) for box in boxes), visible, mask)
+                    score_spill(subset, mask, any_face)
+                    subset["baseline_outside_face_pixels"] += int(np.count_nonzero(whole_head_mask & ~any_face))
     return stats
 
 
@@ -204,13 +229,17 @@ def main():
     parser.add_argument("--tracking", action="store_true", help="score motion-tracked opaque box proposals")
     parser.add_argument("--dsfd", type=Path, help="add a tracked comparison using DSFD proposals")
     parser.add_argument("--heads", type=Path, help="add a tracked comparison using head proposals")
+    parser.add_argument("--pose", type=Path, help="compare whole-head masks with independent pose candidates")
     parser.add_argument("--clips", nargs="+", help="score only the given source stems")
     parser.add_argument("datasets", nargs="*", default=["slit-v0", "speed-v0"])
     args = parser.parse_args()
+    if args.pose and not args.heads:
+        parser.error("--pose requires --heads for the whole-head comparison")
     dsfd, heads = video_predictions(args.dsfd), video_predictions(args.heads)
+    poses = video_predictions(args.pose) if args.pose else None
     result = {dataset: score_dataset(args.data / dataset, args.detections / dataset / "detections",
                                      tracking=args.tracking or bool(dsfd or heads), dsfd=dsfd,
-                                     heads=heads, clips=args.clips)
+                                     heads=heads, poses=poses, clips=args.clips)
               for dataset in args.datasets}
     if args.real_stills:
         result["real_occluded"] = score_real_stills(args.data, *args.real_stills)

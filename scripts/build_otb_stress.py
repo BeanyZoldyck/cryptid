@@ -1,4 +1,4 @@
-"""Convert the OTB David and Dudek frame archives to the benchmark clip format."""
+"""Convert annotated OTB frame archives to the benchmark clip format."""
 
 import argparse
 import json
@@ -12,18 +12,24 @@ import numpy as np
 from cryptid.geometry import visible_fraction
 
 
-def build_clip(root, name, archive, start):
-    source = root / "video" / f"{name}.mp4"
-    if source.exists():
-        raise ValueError(f"{source} already exists")
+def build_clip(root, archive):
     with ZipFile(archive) as images:
-        rows = images.read(f"{name}/groundtruth_rect.txt").decode().strip().splitlines()
+        labels_in_zip = [Path(path) for path in images.namelist()
+                         if len(Path(path).parts) == 2 and Path(path).name == "groundtruth_rect.txt"]
+        if len(labels_in_zip) != 1 or labels_in_zip[0].parts[0] in (".", "..", "/"):
+            raise ValueError(f"{archive} must contain one OTB sequence directory")
+        label_path = labels_in_zip[0]
+        name = label_path.parent.name
+        source = root / "video" / f"{name}.mp4"
+        if source.exists():
+            raise ValueError(f"{source} already exists")
+        rows = images.read(label_path.as_posix()).decode().strip().splitlines()
         if not rows:
             raise ValueError(f"No annotations in {name}")
         annotations = []
         writer = None
         try:
-            for index, line in enumerate(rows, start):
+            for index, line in enumerate(rows, 300 if name == "David" else 1):
                 x, y, w, h = map(int, re.split(r"[\s,]+", line.strip()))
                 box = [x - 1, y - 1, w, h]  # OTB MATLAB pixel coordinates are one-based.
                 raw = images.read(f"{name}/img/{index:04d}.jpg")
@@ -55,12 +61,11 @@ def build_clip(root, name, archive, start):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("david", type=Path, help="OTB David.zip")
-    parser.add_argument("dudek", type=Path, help="OTB Dudek.zip")
+    parser.add_argument("archives", nargs="+", type=Path, help="OTB archives (e.g. David.zip)")
     parser.add_argument("--out", type=Path, default=Path("data/otb-faces"))
     args = parser.parse_args()
     (args.out / "video").mkdir(parents=True, exist_ok=True)
-    clips = [build_clip(args.out, "David", args.david, 300), build_clip(args.out, "Dudek", args.dudek, 1)]
+    clips = [build_clip(args.out, path) for path in args.archives]
     (args.out / "manifest.json").write_text(json.dumps({"videos": clips}, indent=2) + "\n")
     for clip in clips:
         print(f"{clip['source']}: {clip['frames']} annotated frames")

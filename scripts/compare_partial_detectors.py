@@ -100,9 +100,30 @@ def head(args):
     return predict
 
 
+def pose(args):
+    from ultralytics import YOLO
+
+    from cryptid.pose import head_from_pose
+
+    model = YOLO(str(args.weights), task="pose")
+
+    def predict(frame):
+        result = model.predict(frame, device=0, imgsz=640, conf=0.35, verbose=False)[0]
+        if result.keypoints is None:
+            return []
+        boxes = []
+        for points, score in zip(result.keypoints.data.tolist(), result.boxes.conf.tolist(), strict=True):
+            box = head_from_pose(points, score, frame.shape[:2])
+            if box is not None:
+                boxes.append(box)
+        return boxes
+
+    return predict
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", choices=("cafac", "dsfd", "egoblur", "head"))
+    parser.add_argument("model", choices=("cafac", "dsfd", "egoblur", "head", "pose"))
     parser.add_argument("--implementation", type=Path)
     parser.add_argument("--weights", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
@@ -115,7 +136,7 @@ def main():
     args = parser.parse_args()
     if args.stride < 1 or not torch.cuda.is_available():
         parser.error("positive stride and CUDA are required")
-    predict = {"cafac": cafac, "dsfd": dsfd, "egoblur": egoblur, "head": head}[args.model](args)
+    predict = {"cafac": cafac, "dsfd": dsfd, "egoblur": egoblur, "head": head, "pose": pose}[args.model](args)
     with args.out.open("w") as out, torch.no_grad():
         if args.negatives:
             for path in sorted(args.negatives.glob("*.jpg")):

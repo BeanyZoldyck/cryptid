@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from cryptid.pose import add_pose_masks, head_from_pose
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -14,6 +15,25 @@ from redact_reviewed import frames, propose, render, suggest_frames, video
 
 
 class TrackingTests(unittest.TestCase):
+    def test_pose_localizes_from_shoulders_with_no_face_landmarks(self):
+        points = np.zeros((17, 3))
+        points[5] = (20, 68, 0.9)
+        points[6] = (60, 68, 0.9)
+        self.assertEqual(head_from_pose(points, 0.8, (100, 100)), (24, 29, 56, 68))
+        self.assertIsNone(head_from_pose(points, 0.2, (100, 100)))
+        points[6, 2] = 0
+        self.assertIsNone(head_from_pose(points, 0.8, (100, 100)))
+
+    def test_pose_keeps_existing_masks_and_only_adds_distinct_rectangles(self):
+        boxes = [[(1, 1, 10, 10)], []]
+        poses = {0: [[1, 1, 11, 11], [20, 20, 50, 50]], 1: [[30, 10, 40, 20]]}
+        self.assertEqual(add_pose_masks(boxes, poses, (60, 60), distinct=True),
+                         [[(1, 1, 10, 10), (20, 20, 50, 50)], [(30, 10, 40, 20)]])
+        self.assertIn((1, 1, 11, 11), add_pose_masks(boxes, poses, (60, 60))[0])
+        self.assertEqual(boxes, [[(1, 1, 10, 10)], []])
+        with self.assertRaisesRegex(ValueError, "in-frame"):
+            add_pose_masks(boxes, {0: [[0, 11, 61, 30]]}, (60, 60))
+
     def test_head_fallback_leaves_an_existing_face_anchor_tight(self):
         detection = {"default_threshold": 0.67416, "frames": [[[10, 10, 30, 30, 0.9]], []]}
         head = [8, 8, 32, 35, 0.8]
@@ -127,6 +147,22 @@ class ReleaseTests(unittest.TestCase):
         self.review.write_text(ambiguous)
         with self.assertRaisesRegex(ValueError, "duplicate JSON field"):
             render(self.source, self.review, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_pose_proposals_cannot_approve_a_frame(self):
+        ego = self.root / "ego.json"
+        ego.write_text(json.dumps({"default_threshold": 0.67416, "frames": [[], [], []]}))
+        path = self.root / "pose.jsonl"
+        path.write_text(json.dumps({
+            "dataset": "test", "clip": self.source.stem, "frame": 1, "boxes": [[10, 12, 25, 35]],
+        }) + "\n")
+        review = self.root / "pose-review.json"
+        propose(self.source, ego, review, pose=path)
+        entry = json.loads(review.read_text())["frames"][1]
+        self.assertEqual(entry["boxes"], [[10, 12, 25, 35]])
+        self.assertIs(entry["reviewed"], False)
+        with self.assertRaisesRegex(ValueError, "not reviewed"):
+            render(self.source, review, self.output)
         self.assertFalse(self.output.exists())
 
     def test_reviewed_masks_are_opaque_and_output_cannot_be_overwritten(self):
