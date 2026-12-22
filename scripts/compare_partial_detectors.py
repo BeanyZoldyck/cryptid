@@ -88,21 +88,34 @@ def egoblur(args):
     return predict
 
 
+def head(args):
+    from ultralytics import YOLO
+
+    model = YOLO(str(args.weights), task="detect")
+
+    def predict(frame):
+        boxes = model.predict(frame, device=0, imgsz=640, conf=args.floor, verbose=False)[0].boxes
+        return torch.column_stack((boxes.xyxy, boxes.conf)).tolist()
+
+    return predict
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", choices=("cafac", "dsfd", "egoblur"))
+    parser.add_argument("model", choices=("cafac", "dsfd", "egoblur", "head"))
     parser.add_argument("--implementation", type=Path)
     parser.add_argument("--weights", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--datasets", type=Path, nargs="*", default=[])
     parser.add_argument("--negatives", type=Path)
     parser.add_argument("--images", type=Path, help="directory of annotated holdout JPEGs")
+    parser.add_argument("--include-slit", action="store_true", help="include moving-slit stress clips")
     parser.add_argument("--stride", type=int, default=3)
     parser.add_argument("--floor", type=float, default=0.05)
     args = parser.parse_args()
     if args.stride < 1 or not torch.cuda.is_available():
         parser.error("positive stride and CUDA are required")
-    predict = {"cafac": cafac, "dsfd": dsfd, "egoblur": egoblur}[args.model](args)
+    predict = {"cafac": cafac, "dsfd": dsfd, "egoblur": egoblur, "head": head}[args.model](args)
     with args.out.open("w") as out, torch.no_grad():
         if args.negatives:
             for path in sorted(args.negatives.glob("*.jpg")):
@@ -121,7 +134,7 @@ def main():
         for data in args.datasets:
             manifest = json.loads((data / "manifest.json").read_text())
             for clip in manifest["videos"]:
-                if clip["kind"] == "slit":
+                if clip["kind"] == "slit" and not args.include_slit:
                     continue
                 cap = cv2.VideoCapture(str(data / clip["file"]))
                 try:

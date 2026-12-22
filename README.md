@@ -3,6 +3,31 @@
 Irreversible face removal for video that holds up under occlusion: when only part of a
 face is visible, that part must still be removed.
 
+## Reviewed redaction export
+
+Use saved EgoBlur detections to propose opaque face masks. The optional DSFD
+and head inputs add candidate anchors for faces EgoBlur misses.
+
+```sh
+uv run python scripts/redact_reviewed.py propose input.mp4 egoblur.json review.json
+# Inspect the actual source frame and its proposed boxes. This PNG is private.
+uv run python scripts/redact_reviewed.py inspect input.mp4 review.json 0 frame-0.png
+# Correct the boxes and mark each inspected frame "reviewed": true.
+uv run python scripts/redact_reviewed.py render input.mp4 review.json redacted.mp4
+```
+
+Review every frame for faces the proposal missed, including frames with no
+boxes. Boxes are `[left, top, right, bottom]` in source pixels, with the right
+and bottom edges excluded. The renderer verifies the reviewed source frame
+bytes, uses opaque replacement, and only publishes after processing the
+entire reviewed sequence. It writes a video-only MP4 at the reported
+source frame rate; variable frame timing is normalized. The review JSON
+must come from a trusted reviewer. The software cannot verify that the
+reviewer marked every face correctly.
+
+See the [tracking benchmark](benchmarks/egoblur-gen2/reviewed-tracking.md)
+for the coverage and spill measurements, including counterexamples.
+
 ## Terminology
 
 Occlusions are classed per frame by how much of the face is visible:

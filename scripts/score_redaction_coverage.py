@@ -8,9 +8,10 @@ from pathlib import Path
 import numpy as np
 
 from benchmark_video_gate import matches
-from cryptid.egoblur import egoblur_mask
+from cryptid.egoblur import egoblur_mask, read_frames
 from cryptid.geometry import visible_mask_frame
 from cryptid.temporal import overlap, pad_boxes, select_boxes
+from cryptid.tracking import detection_anchors, track_masks
 from render_occlusion_recovery import DSFD_THRESHOLD, EGO_LOW_THRESHOLD
 
 EGO_DEFAULT = 0.67416
@@ -49,11 +50,13 @@ def score_spill(stats, mask, any_face):
     })
 
 
-def score_dataset(data, detections):
+def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, clips=None):
     stats = defaultdict(Counter)
     manifest = json.loads((data / "manifest.json").read_text())
     for clip in manifest["videos"]:
         name = Path(clip["file"]).stem
+        if clips and name not in clips:
+            continue
         shape = clip["height"], clip["width"]
         annotations = json.loads((data / clip["annotations"]).read_text())["frames"]
         detection = json.loads((detections / f"{name}.json").read_text())
@@ -63,9 +66,21 @@ def score_dataset(data, detections):
         bridge = pad_boxes(default)
         long_bridge = pad_boxes(default, radius=15)
         holds = pad_boxes(default, extend=True)
-        for annotation, raw, clean, filled, long_filled, extended, lowered in zip(
+        candidates = {}
+        if tracking:
+            images = read_frames(data / clip["file"])
+            candidates["flow with EgoBlur"] = track_masks(images, default)
+            secondary = (dsfd or {}).get((data.name, name))
+            if secondary is not None:
+                candidates["flow with EgoBlur and DSFD"] = track_masks(images, detection_anchors(detection, secondary))
+            head_boxes = (heads or {}).get((data.name, name))
+            if head_boxes is not None:
+                candidates["flow with EgoBlur, DSFD and heads"] = track_masks(
+                    images, detection_anchors(detection, secondary, head_boxes)
+                )
+        for index, (annotation, raw, clean, filled, long_filled, extended, lowered) in enumerate(zip(
             annotations, detection["frames"], default, bridge, long_bridge, holds, low, strict=True
-        ):
+        )):
             any_face = np.zeros(shape, dtype=bool)
             visible = None
             for face in annotation["faces"]:
@@ -91,6 +106,11 @@ def score_dataset(data, detections):
                 ("oracle proposal padded box", oracle, box_mask(shape, oracle, 0.10)),
             )
             for method, boxes, mask in variants:
+                score_face(stats[method], any(matches(box, target) for box in boxes), visible, mask)
+                score_spill(stats[method], mask, any_face)
+            for method, by_frame in candidates.items():
+                boxes = by_frame[index]
+                mask = box_mask(shape, boxes, 0)
                 score_face(stats[method], any(matches(box, target) for box in boxes), visible, mask)
                 score_spill(stats[method], mask, any_face)
     return stats
@@ -164,14 +184,31 @@ def score_real_stills(data, ego_path, dsfd_path):
     return {"images": image_count, **categories, "spill": spill}
 
 
+def video_predictions(path):
+    predictions = defaultdict(dict)
+    if path:
+        for line in path.read_text().splitlines():
+            row = json.loads(line)
+            if "clip" in row:
+                predictions[row["dataset"], row["clip"]][row["frame"]] = row["boxes"]
+    return predictions
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument("--detections", type=Path, default=Path("benchmarks/egoblur-gen2"))
     parser.add_argument("--real-stills", nargs=2, type=Path, metavar=("EGO_JSONL", "DSFD_JSONL"))
+    parser.add_argument("--tracking", action="store_true", help="score motion-tracked opaque box proposals")
+    parser.add_argument("--dsfd", type=Path, help="add a tracked comparison using DSFD proposals")
+    parser.add_argument("--heads", type=Path, help="add a tracked comparison using head proposals")
+    parser.add_argument("--clips", nargs="+", help="score only the given source stems")
     parser.add_argument("datasets", nargs="*", default=["slit-v0", "speed-v0"])
     args = parser.parse_args()
-    result = {dataset: score_dataset(args.data / dataset, args.detections / dataset / "detections")
+    dsfd, heads = video_predictions(args.dsfd), video_predictions(args.heads)
+    result = {dataset: score_dataset(args.data / dataset, args.detections / dataset / "detections",
+                                     tracking=args.tracking or bool(dsfd or heads), dsfd=dsfd,
+                                     heads=heads, clips=args.clips)
               for dataset in args.datasets}
     if args.real_stills:
         result["real_occluded"] = score_real_stills(args.data, *args.real_stills)

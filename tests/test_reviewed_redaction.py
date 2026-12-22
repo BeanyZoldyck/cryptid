@@ -1,0 +1,136 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from cryptid.tracking import track_masks
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from redact_reviewed import frames, propose, render, suggest_frames, video
+
+
+class TrackingTests(unittest.TestCase):
+    def test_moves_a_box_with_the_image_in_both_directions(self):
+        rng = np.random.default_rng(9)
+        patch = rng.integers(30, 220, (40, 40, 3), dtype=np.uint8)
+        clip = []
+        for x in (10, 15, 20):
+            image = np.full((96, 128, 3), 30, np.uint8)
+            image[20:60, x:x + 40] = patch
+            clip.append(image)
+        proposals = track_masks(clip, [[], [(15, 20, 55, 60)], []], max_gap=1)
+        for index, expected_x in ((0, 10), (2, 20)):
+            self.assertEqual(len(proposals[index]), 1)
+            left, _, right, _ = proposals[index][0]
+            self.assertAlmostEqual((left + right) / 2, expected_x + 20, delta=1)
+
+    def test_cut_and_no_anchor_produce_no_proposals(self):
+        rng = np.random.default_rng(12)
+        clip = [rng.integers(0, 255, (96, 128, 3), dtype=np.uint8),
+                np.zeros((96, 128, 3), np.uint8)]
+        self.assertEqual(track_masks(clip, [[], []]), [[], []])
+        self.assertEqual(track_masks(clip, [[(14, 15, 80, 82)], []])[1], [])
+
+    def test_chunking_preserves_proposals_near_the_boundary(self):
+        class Capture:
+            def __init__(self, images):
+                self.images = iter(images)
+
+            def read(self):
+                image = next(self.images, None)
+                return image is not None, image
+
+        rng = np.random.default_rng(18)
+        patch = rng.integers(30, 220, (40, 40, 3), dtype=np.uint8)
+        clip = []
+        for x in range(10, 20):
+            frame = np.full((96, 128, 3), 30, np.uint8)
+            frame[20:60, x:x + 40] = patch
+            clip.append(frame)
+        anchors = [[] for _ in clip]
+        anchors[4] = [(14, 20, 54, 60)]
+        result = list(suggest_frames(Capture(clip), anchors, clip[0].shape, gap=3, chunk_size=4))
+        self.assertEqual([entry["boxes"] for entry in result], track_masks(clip, anchors, max_gap=3))
+
+
+class ReleaseTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.source = self.root / "source.mp4"
+        self.output = self.root / "release.mp4"
+        self.review = self.root / "review.json"
+        writer = cv2.VideoWriter(str(self.source), cv2.VideoWriter_fourcc(*"mp4v"), 30, (64, 48))
+        try:
+            self.assertTrue(writer.isOpened())
+            for shade in (110, 150, 190):
+                writer.write(np.full((48, 64, 3), shade, np.uint8))
+        finally:
+            writer.release()
+        detections = self.root / "ego.json"
+        detections.write_text(json.dumps({
+            "default_threshold": 0.67416, "frames": [[[14, 10, 50, 38, 0.9]]] * 3,
+        }))
+        propose(self.source, detections, self.review)
+        self.approval = json.loads(self.review.read_text())
+
+    def approved(self):
+        for entry in self.approval["frames"]:
+            entry["reviewed"] = True
+        return self.approval
+
+    def test_unreviewed_and_nonboolean_approval_do_not_publish(self):
+        self.approval["frames"][0]["reviewed"] = 1
+        self.review.write_text(json.dumps(self.approval))
+        with self.assertRaisesRegex(ValueError, "not reviewed"):
+            render(self.source, self.review, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_truncated_review_does_not_publish(self):
+        self.approved()["frames"].pop()
+        self.review.write_text(json.dumps(self.approval))
+        with self.assertRaises(ValueError):
+            render(self.source, self.review, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_stale_frame_does_not_publish(self):
+        self.approved()["frames"][-1]["sha256"] = "old review"
+        self.review.write_text(json.dumps(self.approval))
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            render(self.source, self.review, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_out_of_bounds_approval_does_not_publish(self):
+        self.approved()["frames"][-1]["boxes"] = [[-1, 0, 50, 38]]
+        self.review.write_text(json.dumps(self.approval))
+        with self.assertRaisesRegex(ValueError, "outside the image"):
+            render(self.source, self.review, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_duplicate_approval_field_does_not_publish(self):
+        ambiguous = json.dumps(self.approved()).replace('"reviewed": true', '"reviewed": false, "reviewed": true', 1)
+        self.review.write_text(ambiguous)
+        with self.assertRaisesRegex(ValueError, "duplicate JSON field"):
+            render(self.source, self.review, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_reviewed_masks_are_opaque_and_output_cannot_be_overwritten(self):
+        self.review.write_text(json.dumps(self.approved()))
+        render(self.source, self.review, self.output)
+        with video(self.output) as capture:
+            published = list(frames(capture))
+        self.assertEqual(len(published), 3)
+        for frame in published:
+            self.assertLess(frame[16:32, 20:44].max(), 12)
+            self.assertGreater(frame[:5, :5].min(), 85)
+        with self.assertRaisesRegex(ValueError, "new .mp4"):
+            render(self.source, self.review, self.output)
+
+
+if __name__ == "__main__":
+    unittest.main()
