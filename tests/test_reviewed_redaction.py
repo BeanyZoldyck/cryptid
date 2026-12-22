@@ -9,7 +9,7 @@ import numpy as np
 
 from cryptid.pose import add_pose_masks, head_from_pose
 from cryptid.registration import extend_boundaries, register_masks, registration_miss_reason
-from cryptid.tile_gaps import gap_tile_masks
+from cryptid.tile_gaps import direct_gap_masks, gap_tile_masks
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -256,6 +256,19 @@ class ReleaseTests(unittest.TestCase):
         for entry, boxes in zip(approvals["frames"], masks, strict=True):
             entry["boxes"] = boxes
         self.review.write_text(json.dumps(approvals))
+        with self.assertRaisesRegex(ValueError, "not reviewed"):
+            render(self.source, self.review, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_partial_face_gap_masks_cannot_approve_a_frame(self):
+        plan = json.loads(self.review.read_text())
+        baseline = [entry["boxes"] for entry in plan["frames"]]
+        proposals = {1: [(1, 18, 7, 26, 0.9)]}
+        masks = direct_gap_masks(baseline, proposals, (plan["height"], plan["width"]), threshold=0.25)
+        self.assertGreater(len(masks[1]), len(baseline[1]))
+        for entry, boxes in zip(plan["frames"], masks, strict=True):
+            entry["boxes"] = boxes
+        self.review.write_text(json.dumps(plan))
         with self.assertRaisesRegex(ValueError, "not reviewed"):
             render(self.source, self.review, self.output)
         self.assertFalse(self.output.exists())

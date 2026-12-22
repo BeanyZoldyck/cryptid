@@ -101,11 +101,15 @@ def head(args):
 
     model = YOLO(str(args.weights), task="detect")
 
-    def predict(frame):
-        boxes = model.predict(frame, device=0, imgsz=640, conf=args.floor, verbose=False)[0].boxes
-        return torch.column_stack((boxes.xyxy, boxes.conf)).tolist()
+    def predict_batch(frames, _zoom=None):
+        results = model.predict(list(frames), device=0, imgsz=640, conf=args.floor, verbose=False)
+        return [torch.column_stack((r.boxes.xyxy, r.boxes.conf)).tolist() for r in results]
 
-    return predict
+    if args.tiled:
+        from cryptid.tiles import tiled_detections
+
+        return lambda frame: tiled_detections(frame, predict_batch)
+    return lambda frame: predict_batch([frame])[0]
 
 
 def pose(args):
@@ -131,7 +135,7 @@ def pose(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", choices=("cafac", "dsfd", "egoblur", "head", "pose"))
+    parser.add_argument("model", choices=("cafac", "dsfd", "egoblur", "face", "head", "pose"))
     parser.add_argument("--implementation", type=Path)
     parser.add_argument("--weights", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
@@ -139,7 +143,7 @@ def main():
     parser.add_argument("--negatives", type=Path)
     parser.add_argument("--images", type=Path, help="directory of annotated holdout JPEGs")
     parser.add_argument("--include-slit", action="store_true", help="include moving-slit stress clips")
-    parser.add_argument("--tiled", action="store_true", help="DSFD or EgoBlur over two scales of overlapping crops")
+    parser.add_argument("--tiled", action="store_true", help="DSFD, EgoBlur or YOLO face over overlapping crops")
     parser.add_argument("--frames", type=Path,
                         help="only run source indices named in a dataset → clip → frame list JSON")
     parser.add_argument("--frame-context", type=int, default=0, help="also run this many neighbors on either side")
@@ -148,12 +152,12 @@ def main():
     args = parser.parse_args()
     if args.stride < 1 or not torch.cuda.is_available():
         parser.error("positive stride and CUDA are required")
-    if args.tiled and args.model not in ("dsfd", "egoblur"):
-        parser.error("--tiled requires DSFD or EgoBlur")
+    if args.tiled and args.model not in ("dsfd", "egoblur", "face"):
+        parser.error("--tiled requires DSFD, EgoBlur or YOLO face")
     if args.frame_context < 0:
         parser.error("--frame-context must be nonnegative")
     selected = json.loads(args.frames.read_text()) if args.frames else None
-    predict = {"cafac": cafac, "dsfd": dsfd, "egoblur": egoblur, "head": head, "pose": pose}[args.model](args)
+    predict = {"cafac": cafac, "dsfd": dsfd, "egoblur": egoblur, "face": head, "head": head, "pose": pose}[args.model](args)
     with args.out.open("w") as out, torch.no_grad():
         if args.negatives:
             for path in sorted(args.negatives.glob("*.jpg")):

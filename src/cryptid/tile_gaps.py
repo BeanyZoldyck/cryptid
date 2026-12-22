@@ -106,3 +106,16 @@ def gap_tile_masks(images, baseline, dsfd, ego, shape, *, propagate=True):
                                     remaining = _add(box, baseline[i], added, shape, remaining)
             result[i].extend(added)
     return result
+
+
+def direct_gap_masks(baseline, proposals, shape, *, threshold):
+    """Add high-scoring single-frame proposals under the same spatial and area limits."""
+    result = [list(boxes) for boxes in baseline]
+    for i, boxes in proposals.items():
+        added = []
+        remaining = int(shape[0] * shape[1] * FRAME_BUDGET)
+        for box in sorted(boxes, key=lambda candidate: -candidate[4]):
+            if box[4] > threshold:
+                remaining = _add(box[:4], baseline[i], added, shape, remaining)
+        result[i].extend(added)
+    return result
