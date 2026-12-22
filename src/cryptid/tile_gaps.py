@@ -10,6 +10,8 @@ from cryptid.temporal import overlap
 BRACKET_RADIUS = 2
 FRAME_BUDGET = 0.12
 ANCHOR_MARGIN = 0.12
+PARTIAL_RADIUS = 3
+PARTIAL_BUDGET = 0.04
 
 
 def _area(box):
@@ -118,4 +120,37 @@ def direct_gap_masks(baseline, proposals, shape, *, threshold):
             if box[4] > threshold:
                 remaining = _add(box[:4], baseline[i], added, shape, remaining)
         result[i].extend(added)
+    return result
+
+
+def bracketed_partial_masks(images, baseline, proposals, shape):
+    """Suggest one tight box per gap using two nearby detections in the same shot."""
+    if len(images) != len(baseline):
+        raise ValueError("Expected one set of baseline masks per source frame")
+    result = [list(boxes) for boxes in baseline]
+    anchors = {i: [box for box in boxes if box[4] > 0.25] for i, boxes in proposals.items()}
+    budget = int(shape[0] * shape[1] * PARTIAL_BUDGET)
+    for start, end, _, _ in visual_shots(images):
+        for i in range(start + 1, end - 1):
+            left = range(max(start, i - PARTIAL_RADIUS), i)
+            right = range(i + 1, min(end, i + PARTIAL_RADIUS + 1))
+            best = None
+            for left_index in left:
+                for right_index in right:
+                    span = right_index - left_index
+                    position = (i - left_index) / span
+                    for first in anchors.get(left_index, ()):
+                        for last in anchors.get(right_index, ()):
+                            agreement = overlap(first, last)
+                            if agreement < 0.50:
+                                continue
+                            box = _between(first, last, position)
+                            rect = _rectangle(box, shape)
+                            if not (0 < _area(rect) <= budget and _gap(rect, baseline[i], shape)):
+                                continue
+                            rank = (-span, min(first[4], last[4]), agreement)
+                            if best is None or rank > best[0]:
+                                best = rank, rect
+            if best is not None:
+                result[i].append(best[1])
     return result

@@ -13,12 +13,14 @@ from cryptid.geometry import visible_mask_frame
 from cryptid.pose import add_pose_masks
 from cryptid.registration import extend_boundaries, register_masks, registration_miss_reason, shot_coordinates
 from cryptid.temporal import overlap, pad_boxes, select_boxes
-from cryptid.tile_gaps import direct_gap_masks, gap_tile_masks, probe_frames
+from cryptid.tile_gaps import bracketed_partial_masks, direct_gap_masks, gap_tile_masks, probe_frames
 from cryptid.tiles import add_tiled_anchors, confirmed_tile_anchors
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 from render_occlusion_recovery import DSFD_THRESHOLD, EGO_LOW_THRESHOLD
 
 EGO_DEFAULT = 0.67416
+TRAINED_FACE = "occlusion-trained face detector"
+REFINED_FACE = "occlusion-trained with tight brackets"
 
 
 def box_mask(shape, boxes, margin):
@@ -80,7 +82,8 @@ def tiled_variants(images, anchors, baseline, coordinates, proposals, shape):
 
 def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, poses=None, clips=None,
                   registration=False, boundaries=False, tiles=None, missing_plan=None,
-                  tile_zero_plan=None, gap_dsfd=None, gap_ego=None, gap_probe_plan=None, partial_faces=None):
+                  tile_zero_plan=None, gap_dsfd=None, gap_ego=None, gap_probe_plan=None, partial_faces=None,
+                  partial_context=None):
     stats = defaultdict(Counter)
     manifest = json.loads((data / "manifest.json").read_text())
     for clip in manifest["videos"]:
@@ -174,6 +177,11 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
                 proposals = predictions.get(clip_key, {})
                 partial_proposals[method] = proposals
                 candidates[method] = direct_gap_masks(baseline, proposals, shape, threshold=0.25)
+            if partial_context is not None:
+                context = partial_context.get(clip_key, {})
+                candidates[REFINED_FACE] = bracketed_partial_masks(
+                    images, candidates[TRAINED_FACE], context, shape,
+                )
         for index, (annotation, raw, clean, filled, long_filled, extended, lowered) in enumerate(zip(
             annotations, detection["frames"], default, bridge, long_bridge, holds, low, strict=True
         )):
@@ -211,6 +219,7 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
             full_tiles_miss = False
             missing_anchor_miss = False
             partial_baseline_mask = None
+            trained_mask = None
             for method, by_frame in candidates.items():
                 boxes = by_frame[index]
                 mask = box_mask(shape, boxes, 0)
@@ -231,6 +240,14 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
                         score_face(subset, any(matches(box, target) for box in boxes), visible, mask)
                         score_spill(subset, mask, any_face)
                         subset["raw_target_box_hits"] += int(raw_hit)
+                if partial_context is not None and method == TRAINED_FACE:
+                    trained_mask = mask
+                if trained_mask is not None and method in (TRAINED_FACE, REFINED_FACE) and not (
+                    trained_mask & visible
+                ).any():
+                    subset = stats[f"{method} on trained misses"]
+                    score_face(subset, any(matches(box, target) for box in boxes), visible, mask)
+                    score_spill(subset, mask, any_face)
                 if method == "flow plus whole-head envelopes":
                     whole_head_mask = mask
                 if method == "flow plus all pose candidates":
@@ -389,6 +406,8 @@ def main():
     parser.add_argument("--gap-probe-frames", type=Path, help="save annotation-free corroboration probe indices")
     parser.add_argument("--partial-face", type=Path, nargs=2, metavar=("START_JSONL", "TUNED_JSONL"),
                         help="compare capped gap proposals from a face model before and after occlusion training")
+    parser.add_argument("--partial-context", type=Path,
+                        help="score tight temporal brackets from additional tuned-model frames")
     parser.add_argument("--clips", nargs="+", help="score only the given source stems")
     parser.add_argument("datasets", nargs="*", default=["slit-v0", "speed-v0"])
     args = parser.parse_args()
@@ -404,6 +423,8 @@ def main():
         parser.error("gap comparisons and frame plans require --tiles")
     if args.partial_face and not args.extend_boundaries:
         parser.error("--partial-face requires --extend-boundaries")
+    if args.partial_context and not args.partial_face:
+        parser.error("--partial-context requires --partial-face")
     dsfd, heads = video_predictions(args.dsfd), video_predictions(args.heads)
     poses = video_predictions(args.pose) if args.pose else None
     tiles = video_predictions(args.tiles) if args.tiles else None
@@ -416,13 +437,15 @@ def main():
     if args.partial_face:
         partial_faces = {f"{name} face detector": video_predictions(path)
                          for name, path in zip(("initial", "occlusion-trained"), args.partial_face, strict=True)}
+    partial_context = video_predictions(args.partial_context) if args.partial_context else None
     result = {dataset: score_dataset(args.data / dataset, args.detections / dataset / "detections",
                                      tracking=args.tracking or bool(dsfd or heads), dsfd=dsfd,
                                      heads=heads, poses=poses, clips=args.clips,
                                      registration=args.register_background, boundaries=args.extend_boundaries,
                                      tiles=tiles, missing_plan=missing_plan, tile_zero_plan=tile_zero_plan,
                                      gap_dsfd=gap_dsfd, gap_ego=gap_ego, gap_probe_plan=gap_probe_plan,
-                                     partial_faces=partial_faces)
+                                     partial_faces=partial_faces,
+                                     partial_context=partial_context)
               for dataset in args.datasets}
     for path, plan in ((args.missing_anchor_frames, missing_plan), (args.tile_zero_frames, tile_zero_plan),
                        (args.gap_probe_frames, gap_probe_plan)):

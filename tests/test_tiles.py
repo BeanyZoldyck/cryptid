@@ -2,11 +2,31 @@ import unittest
 
 import numpy as np
 
-from cryptid.tile_gaps import gap_tile_masks, probe_frames
+from cryptid.tile_gaps import bracketed_partial_masks, gap_tile_masks, probe_frames
 from cryptid.tiles import add_tiled_anchors, confirmed_tile_anchors, map_box, tiled_detections
 
 
 class TileTests(unittest.TestCase):
+    def test_tight_brackets_require_two_sides_in_one_shot(self):
+        shape = (100, 100)
+        image = np.zeros(shape, np.uint8)
+        first = (10, 20, 26, 36, .7)
+        last = (14, 20, 30, 36, .8)
+        detections = {0: [first], 2: [last]}
+        baseline = [[], [], []]
+        self.assertEqual(bracketed_partial_masks([image] * 3, baseline, detections, shape),
+                         [[], [(12, 20, 28, 36)], []])
+        self.assertEqual(bracketed_partial_masks([image] * 3, baseline, {0: [first]}, shape), baseline)
+        self.assertEqual(bracketed_partial_masks([image, image + 220, image + 220], baseline,
+                                               detections, shape), baseline)
+
+    def test_tight_brackets_skip_known_masks_and_oversize_boxes(self):
+        shape = (100, 100)
+        images = [np.zeros(shape, np.uint8)] * 3
+        baseline = [[], [(5, 5, 23, 23)], []]
+        boxes = [(5, 5, 23, 23, .9), (40, 40, 70, 70, .8)]
+        self.assertEqual(bracketed_partial_masks(images, baseline, {0: boxes, 2: boxes}, shape), baseline)
+
     def test_gap_prop_requires_two_detectors_and_two_sides(self):
         shape = (100, 100)
         images = [np.zeros(shape, np.uint8)] * 3
