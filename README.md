@@ -52,24 +52,20 @@ even when more than half the face remains in frame.
 
 ## Benchmarks
 
-### Face-detector inference on AETHERFORGE
+### Latest partial-face pipeline on AETHERFORGE
 
-From the laptop, submit images or videos with one or more static 640×640,
-single-class YOLOv8 face ONNX checkpoints:
+From the laptop, submit a video and its existing review plan:
 
 ```sh
-python3 scripts/run_aetherforge.py --runtime /path/to/approved/windows-directml-bundle \
-  --model data/partial-face/initial.onnx --model data/partial-face/occlusion-trained.onnx \
-  --input data/slit-v0/video/slit_00.mp4 --dataset slit-v0
+uv run python scripts/run_aetherforge.py --runtime /path/to/approved/windows-directml-bundle \
+  --input input.mp4 --baseline review.json
 ```
 
 The Windows job requires ONNX Runtime DirectML and checks GPU node
-execution before processing inputs. It writes one checksummed prediction
-JSONL per model. Pass the two outputs to `score_redaction_coverage.py
---partial-face`; use the full-rate tuned output again with `--partial-context`
-to evaluate the tight-bracket refinement alongside the saved baseline
-inputs. Use `--frames` to rerun a specific benchmark frame plan. These
-outputs are detector proposals; they do not approve review frames.
+execution before running the occlusion-trained model. After the GPU
+predictions sync, the laptop applies the capped direct masks and tight
+temporal brackets to the existing masks. The resulting review plan
+requires fresh approval on every frame.
 
 `benchmarks/egoblur-gen2/` holds EgoBlur Gen2's raw detections on every dataset, per-frame
 scores (`frames.csv`), reconstruction-attack summaries and the tables (`README.md`), all

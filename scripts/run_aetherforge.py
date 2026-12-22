@@ -1,4 +1,4 @@
-"""Run tiled single-class YOLOv8 ONNX face models on AETHERFORGE."""
+"""Run Cryptid's latest partial-face pass on AETHERFORGE and update a review plan."""
 
 import argparse
 import hashlib
@@ -13,7 +13,6 @@ import time
 from pathlib import Path
 
 REMOTE = Path("/home/oem/magichour/c2v/astra/codex/tools/gpu/remote.py")
-IMAGE_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png", ".webp"}
 SIZE = 640
 
 
@@ -33,16 +32,12 @@ def submit(args):
     for name in ("tiles.py", "temporal.py"):
         shutil.copyfile(here.parents[1] / "src" / "cryptid" / name, package / name)
 
-    command = [sys.executable, str(REMOTE), "python", "-u", here.name, "--worker", "--dataset", args.dataset]
-    for folder, option, paths in (("models", "--model", args.model), ("inputs", "--input", args.input)):
-        (job / folder).mkdir()
-        for path in paths:
-            staged = Path(folder) / path.name
-            shutil.copyfile(path, job / staged)
-            command.extend((option, staged.as_posix()))
-    if args.frames:
-        shutil.copyfile(args.frames, job / "frames.json")
-        command.extend(("--frames", "frames.json"))
+    command = [sys.executable, str(REMOTE), "python", "-u", here.name, "--worker"]
+    for option, path in (("--model", args.model), ("--input", args.input)):
+        staged = Path(option.removeprefix("--")) / path.name
+        (job / staged.parent).mkdir()
+        shutil.copyfile(path, job / staged)
+        command.extend((option, staged.as_posix()))
     if args.runtime:
         shutil.copytree(args.runtime, job / "runtime")
         command.extend(("--runtime", "runtime"))
@@ -55,11 +50,37 @@ def submit(args):
     subprocess.run(command, cwd=job, env={}, check=True)
     results = job / "results"
     receipt = json.loads((results / "checksums.json").read_text())
-    for model in args.model:
-        name = f"{model.stem}.jsonl"
-        if receipt.get(name) != checksum(results / name):
-            raise RuntimeError(f"Synced prediction checksum mismatch: {name}")
-    print(f"Prediction JSONL: {job / 'results'}")
+    predictions = results / "faces.jsonl"
+    if receipt.get(predictions.name) != checksum(predictions):
+        raise RuntimeError("Synced prediction checksum mismatch")
+    refine_review(args.input, args.baseline, predictions, results / "review.json")
+    print(f"Unreviewed plan: {results / 'review.json'}")
+
+
+def refine_review(source, baseline, predictions, output):
+    from cv2 import COLOR_BGR2GRAY, cvtColor
+
+    from cryptid.tile_gaps import bracketed_partial_masks, direct_gap_masks
+    from redact_reviewed import read_review, verified_source_frames
+
+    plan = read_review(baseline)
+    entries = plan["frames"]
+    shape = plan["height"], plan["width"]
+    rows = [json.loads(line) for line in predictions.read_text(encoding="utf-8").splitlines()]
+    if [row["frame"] for row in rows] != list(range(len(entries))):
+        raise ValueError("Detector output and baseline must describe the same complete video")
+    images = [cvtColor(frame, COLOR_BGR2GRAY) for frame in verified_source_frames(source, entries)]
+    if any(image.shape != shape for image in images):
+        raise ValueError("Baseline dimensions do not match the source")
+    boxes = {row["frame"]: row["boxes"] for row in rows}
+    direct = direct_gap_masks([entry["boxes"] for entry in entries], boxes, shape, threshold=0.25)
+    refined = bracketed_partial_masks(images, direct, boxes, shape)
+    for entry, mask in zip(entries, refined, strict=True):
+        entry["boxes"] = mask
+        entry["reviewed"] = False
+    with output.open("x", encoding="utf-8") as stream:
+        json.dump(plan, stream, allow_nan=False)
+        stream.write("\n")
 
 
 def checksum(path):
@@ -122,33 +143,23 @@ def predictor(session, cv2, np):
     return predict
 
 
-def prediction_rows(path, predict, dataset, selected, cv2):
-    if path.suffix.lower() in IMAGE_SUFFIXES:
-        frame = cv2.imread(str(path))
-        if frame is None:
-            raise ValueError(f"Could not read {path}")
-        yield {"image": path.name, "boxes": predict(frame)}
-        return
+def prediction_rows(path, predict, cv2):
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
         raise ValueError(f"Could not open {path}")
     seen = 0
-    last = None if selected is None else max(selected)
     expected = round(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     try:
         while True:
             ok, frame = cap.read()
             if not ok:
                 break
-            if selected is None or seen in selected:
-                yield {"dataset": dataset, "clip": path.stem, "frame": seen, "boxes": predict(frame)}
+            yield {"frame": seen, "boxes": predict(frame)}
             seen += 1
-            if last is not None and seen > last:
-                break
     finally:
         cap.release()
-    if seen == 0 or (last is not None and last >= seen) or (last is None and expected > 0 and expected != seen):
-        raise ValueError(f"{path}: could not decode all requested frames")
+    if seen == 0 or (expected > 0 and expected != seen):
+        raise ValueError(f"{path}: could not decode the complete video")
 
 
 def worker(args):
@@ -165,57 +176,42 @@ def worker(args):
         raise RuntimeError("Stage an approved Windows ONNX Runtime DirectML bundle using --runtime.") from e
     if "DmlExecutionProvider" not in ort.get_available_providers():
         raise RuntimeError("ONNX Runtime does not expose DirectML. CPU inference is disabled for this runner.")
-    plan = json.loads(args.frames.read_text())[args.dataset] if args.frames else None
     results = Path("results")
     results.mkdir()
-    receipt = {}
-    for model in args.model:
-        inference = predictor(gpu_session(model, ort, np), cv2, np)
+    inference = predictor(gpu_session(args.model, ort, np), cv2, np)
 
-        def predict(frame):
-            return tiled_detections(frame, lambda batch, _zoom: [inference(tile) for tile in batch])
+    def predict(frame):
+        return tiled_detections(frame, lambda batch, _zoom: [inference(tile) for tile in batch])
 
-        output = results / f"{model.stem}.jsonl"
-        temporary = output.with_suffix(".part")
-        with temporary.open("x", encoding="utf-8") as dest:
-            for source in args.input:
-                selected = None if plan is None else set(plan[source.stem])
-                if selected is not None and (not selected or any(type(i) is not int or i < 0 for i in selected)):
-                    raise ValueError(f"{source}: expected nonnegative frame indices")
-                count = 0
-                for row in prediction_rows(source, predict, args.dataset, selected, cv2):
-                    dest.write(json.dumps(row, allow_nan=False) + "\n")
-                    count += 1
-                print(f"{model.stem}: {source.name}, {count} records", flush=True)
-        temporary.rename(output)
-        receipt[output.name] = checksum(output)
+    output = results / "faces.jsonl"
+    temporary = output.with_suffix(".part")
+    with temporary.open("x", encoding="utf-8") as dest:
+        for row in prediction_rows(args.input, predict, cv2):
+            dest.write(json.dumps(row, allow_nan=False) + "\n")
+            if (row["frame"] + 1) % 30 == 0:
+                print(f"{row['frame'] + 1} frames processed", flush=True)
+    temporary.rename(output)
+    receipt = {output.name: checksum(output)}
     (results / "checksums.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", type=Path, action="append", required=True, help="static 640px face ONNX; repeatable")
-    parser.add_argument("--input", type=Path, action="append", required=True, help="image or video; repeatable")
-    parser.add_argument("--dataset", default="aetherforge", help="dataset name for benchmark JSONL")
-    parser.add_argument("--frames", type=Path, help="optional dataset → clip → frame indices JSON for videos")
+    parser.add_argument("--model", type=Path, default=Path("data/partial-face/occlusion-trained.onnx"),
+                        help="latest occlusion-trained static 640px face ONNX")
+    parser.add_argument("--input", type=Path, required=True, help="source video")
+    parser.add_argument("--baseline", type=Path, help="existing review plan for this source video")
     parser.add_argument("--runtime", type=Path, help="approved Windows DirectML runtime bundle directory")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    for paths in (args.model, args.input):
-        if len({path.stem.casefold() for path in paths}) != len(paths):
-            parser.error("models and inputs must have distinct stems within each group")
-        if not all(path.is_file() for path in paths):
-            parser.error("all models and inputs must be existing files")
-    if args.frames and any(path.suffix.lower() in IMAGE_SUFFIXES for path in args.input):
-        parser.error("--frames is for video inputs")
-    if args.frames and not args.frames.is_file():
-        parser.error("--frames must be an existing JSON file")
-    if not all(path.suffix.lower() == ".onnx" for path in args.model):
-        parser.error("the DirectML runner expects ONNX weights")
+    if not args.model.is_file() or args.model.suffix.lower() != ".onnx" or not args.input.is_file():
+        parser.error("provide a source video and the occlusion-trained ONNX model")
     if args.runtime and not args.runtime.is_dir():
         parser.error("--runtime must be a directory")
     if not args.worker:
-        staged = args.model + args.input + ([args.frames] if args.frames else [])
+        if not args.baseline or not args.baseline.is_file():
+            parser.error("--baseline must be an existing review plan for the source")
+        staged = [args.model, args.input]
         if args.runtime:
             staged += [path for path in args.runtime.rglob("*") if path.is_file()]
         if len(staged) > 5_900 or sum(path.stat().st_size for path in staged) > 7_500_000_000:
