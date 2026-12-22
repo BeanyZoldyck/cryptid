@@ -1,0 +1,301 @@
+{
+  "stress_inference_plan": {
+    "slit-v0": {
+      "slit_00": [
+        8,
+        14,
+        19,
+        20,
+        23,
+        24,
+        25,
+        72,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "slit_01": [
+        3,
+        4,
+        7,
+        8,
+        9
+      ],
+      "slit_02": [
+        1,
+        3,
+        4,
+        84,
+        85,
+        86,
+        89
+      ],
+      "slit_03": [
+        88
+      ],
+      "slit_04": [
+        41
+      ],
+      "slit_05": [
+        0,
+        74,
+        75,
+        76
+      ],
+      "slit_06": [
+        2,
+        3,
+        6
+      ],
+      "slit_07": [
+        6,
+        7,
+        8,
+        78,
+        79,
+        80,
+        83,
+        84,
+        85,
+        89
+      ]
+    }
+  },
+  "stress_prediction_rows": 127,
+  "holdout_manifest": {
+    "videos": [
+      {
+        "file": "video/fresh_00.mp4",
+        "annotations": "video/fresh_00.json",
+        "kind": "slit",
+        "source": "36--Football/36_Football_americanfootball_ball_36_681.jpg",
+        "width": 640,
+        "height": 360,
+        "fps": 30,
+        "frames": 90,
+        "params": {
+          "angles_deg": [
+            75,
+            5
+          ],
+          "gap": 0.19
+        }
+      },
+      {
+        "file": "video/fresh_01.mp4",
+        "annotations": "video/fresh_01.json",
+        "kind": "slit",
+        "source": "2--Demonstration/2_Demonstration_Demonstration_Or_Protest_2_924.jpg",
+        "width": 640,
+        "height": 360,
+        "fps": 30,
+        "frames": 90,
+        "params": {
+          "angles_deg": [
+            125,
+            48
+          ],
+          "gap": 0.24
+        }
+      },
+      {
+        "file": "video/fresh_02.mp4",
+        "annotations": "video/fresh_02.json",
+        "kind": "slit",
+        "source": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_785.jpg",
+        "width": 640,
+        "height": 360,
+        "fps": 30,
+        "frames": 90,
+        "params": {
+          "angles_deg": [
+            35,
+            106
+          ],
+          "gap": 0.28
+        }
+      }
+    ]
+  },
+  "stress": {
+    "registration plus boundary extension": {
+      "targets": 618,
+      "box_hits": 441,
+      "fully_masked": 352,
+      "zero_coverage": 176,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 713513,
+      "outside_face_pixels": 25220936,
+      "frame_pixels": 142387200
+    },
+    "tiles with propagation rerun": {
+      "targets": 618,
+      "box_hits": 552,
+      "fully_masked": 407,
+      "zero_coverage": 71,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 193195,
+      "outside_face_pixels": 43180119,
+      "frame_pixels": 142387200
+    },
+    "occlusion-trained face detector": {
+      "targets": 618,
+      "box_hits": 578,
+      "fully_masked": 422,
+      "zero_coverage": 45,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 159117,
+      "outside_face_pixels": 44108785,
+      "frame_pixels": 142387200,
+      "raw_target_box_hits": 42
+    },
+    "occlusion-trained with tight brackets": {
+      "targets": 618,
+      "box_hits": 579,
+      "fully_masked": 422,
+      "zero_coverage": 44,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 157815,
+      "outside_face_pixels": 44159910,
+      "frame_pixels": 142387200
+    },
+    "occlusion-trained face detector on trained misses": {
+      "targets": 45,
+      "box_hits": 8,
+      "fully_masked": 0,
+      "zero_coverage": 45,
+      "visible_pixels": 46184,
+      "exposed_pixels": 46184,
+      "outside_face_pixels": 2363668,
+      "frame_pixels": 10368000
+    },
+    "occlusion-trained with tight brackets on trained misses": {
+      "targets": 45,
+      "box_hits": 9,
+      "fully_masked": 0,
+      "zero_coverage": 44,
+      "visible_pixels": 46184,
+      "exposed_pixels": 44882,
+      "outside_face_pixels": 2378011,
+      "frame_pixels": 10368000
+    }
+  },
+  "holdout": {
+    "registration plus boundary extension": {
+      "targets": 231,
+      "box_hits": 87,
+      "fully_masked": 84,
+      "zero_coverage": 93,
+      "visible_pixels": 1084004,
+      "exposed_pixels": 580008,
+      "outside_face_pixels": 11875368,
+      "frame_pixels": 53222400
+    },
+    "tiles with propagation rerun": {
+      "targets": 231,
+      "box_hits": 116,
+      "fully_masked": 114,
+      "zero_coverage": 48,
+      "visible_pixels": 1084004,
+      "exposed_pixels": 301285,
+      "outside_face_pixels": 18630498,
+      "frame_pixels": 53222400
+    },
+    "occlusion-trained face detector": {
+      "targets": 231,
+      "box_hits": 129,
+      "fully_masked": 118,
+      "zero_coverage": 32,
+      "visible_pixels": 1084004,
+      "exposed_pixels": 255898,
+      "outside_face_pixels": 21642767,
+      "frame_pixels": 53222400,
+      "raw_target_box_hits": 148
+    },
+    "occlusion-trained with tight brackets": {
+      "targets": 231,
+      "box_hits": 132,
+      "fully_masked": 118,
+      "zero_coverage": 28,
+      "visible_pixels": 1084004,
+      "exposed_pixels": 247864,
+      "outside_face_pixels": 22022801,
+      "frame_pixels": 53222400
+    },
+    "occlusion-trained face detector on trained misses": {
+      "targets": 32,
+      "box_hits": 3,
+      "fully_masked": 0,
+      "zero_coverage": 32,
+      "visible_pixels": 96424,
+      "exposed_pixels": 96424,
+      "outside_face_pixels": 1384945,
+      "frame_pixels": 7372800
+    },
+    "occlusion-trained with tight brackets on trained misses": {
+      "targets": 32,
+      "box_hits": 6,
+      "fully_masked": 0,
+      "zero_coverage": 28,
+      "visible_pixels": 96424,
+      "exposed_pixels": 89852,
+      "outside_face_pixels": 1462012,
+      "frame_pixels": 7372800
+    }
+  },
+  "stress_cases": [
+    {
+      "clip": "slit_00",
+      "frame": 14,
+      "visible": 1820,
+      "covered": 1302,
+      "added_spill": 3348
+    },
+    {
+      "clip": "slit_05",
+      "frame": 74,
+      "visible": 4940,
+      "covered": 0,
+      "added_spill": 0
+    },
+    {
+      "clip": "slit_05",
+      "frame": 75,
+      "visible": 4225,
+      "covered": 0,
+      "added_spill": 8175
+    }
+  ],
+  "holdout_cases": [
+    {
+      "clip": "fresh_01",
+      "frame": 6,
+      "visible": 80,
+      "tiled_covered": 8,
+      "direct_covered": 8,
+      "bracket_covered": 8,
+      "added_spill": 9118
+    },
+    {
+      "clip": "fresh_02",
+      "frame": 68,
+      "visible": 8276,
+      "tiled_covered": 0,
+      "direct_covered": 0,
+      "bracket_covered": 0,
+      "added_spill": 0
+    },
+    {
+      "clip": "fresh_02",
+      "frame": 75,
+      "visible": 4688,
+      "tiled_covered": 0,
+      "direct_covered": 0,
+      "bracket_covered": 2409,
+      "added_spill": 2596
+    }
+  ]
+}
