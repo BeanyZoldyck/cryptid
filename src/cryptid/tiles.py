@@ -34,7 +34,7 @@ def map_box(box, tile, shape):
 
 
 def tiled_detections(frame, predict):
-    """Run a batched RGB detector on each scale and deduplicate source boxes."""
+    """Run a batched detector on each scale and deduplicate source boxes."""
     shape = frame.shape[:2]
     proposals = []
     for fraction, tiles in tile_rectangles(shape):

@@ -13,6 +13,7 @@ from cryptid.geometry import visible_mask_frame
 from cryptid.pose import add_pose_masks
 from cryptid.registration import extend_boundaries, register_masks, registration_miss_reason, shot_coordinates
 from cryptid.temporal import overlap, pad_boxes, select_boxes
+from cryptid.tile_gaps import gap_tile_masks, probe_frames
 from cryptid.tiles import add_tiled_anchors, confirmed_tile_anchors
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 from render_occlusion_recovery import DSFD_THRESHOLD, EGO_LOW_THRESHOLD
@@ -78,7 +79,8 @@ def tiled_variants(images, anchors, baseline, coordinates, proposals, shape):
 
 
 def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, poses=None, clips=None,
-                  registration=False, boundaries=False, tiles=None, missing_plan=None):
+                  registration=False, boundaries=False, tiles=None, missing_plan=None,
+                  tile_zero_plan=None, gap_dsfd=None, gap_ego=None, gap_probe_plan=None):
     stats = defaultdict(Counter)
     manifest = json.loads((data / "manifest.json").read_text())
     for clip in manifest["videos"]:
@@ -138,10 +140,27 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
                                 )] for frame, frame_boxes in zip(annotations, anchors, strict=True)
                             ]
                             if tiles is not None:
+                                baseline = candidates["registration plus boundary extension"]
+                                tiled = tiles.get((data.name, name), {})
                                 candidates.update(tiled_variants(
-                                    images, anchors, candidates["registration plus boundary extension"],
-                                    coordinates, tiles.get((data.name, name), {}), shape,
+                                    images, anchors, baseline, coordinates, tiled, shape,
                                 ))
+                                primary = tiled if gap_dsfd is None else gap_dsfd.get((data.name, name), {})
+                                if gap_probe_plan is not None:
+                                    chosen = probe_frames(primary, baseline, shape)
+                                    if chosen:
+                                        gap_probe_plan.setdefault(data.name, {})[name] = chosen
+                                if gap_ego is not None:
+                                    support = gap_ego.get((data.name, name), {})
+                                    candidates["capped single-model propagation"] = gap_tile_masks(
+                                        images, baseline, primary, primary, shape,
+                                    )
+                                    candidates["corroborated direct gap tiles"] = gap_tile_masks(
+                                        images, baseline, primary, support, shape, propagate=False,
+                                    )
+                                    candidates["capped gap propagation"] = gap_tile_masks(
+                                        images, baseline, primary, support, shape,
+                                    )
         for index, (annotation, raw, clean, filled, long_filled, extended, lowered) in enumerate(zip(
             annotations, detection["frames"], default, bridge, long_bridge, holds, low, strict=True
         )):
@@ -176,6 +195,7 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
             pose_mask = None
             registration_mask = None
             boundary_mask = None
+            full_tiles_miss = False
             missing_anchor_miss = False
             for method, by_frame in candidates.items():
                 boxes = by_frame[index]
@@ -217,6 +237,17 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
                         missing_plan.setdefault(data.name, {}).setdefault(name, []).append(index)
                 if method == "registration plus boundary extension":
                     boundary_mask = mask
+                if method == "tiles with propagation rerun":
+                    full_tiles_miss = not (mask & visible).any()
+                    if full_tiles_miss and tile_zero_plan is not None:
+                        tile_zero_plan.setdefault(data.name, {}).setdefault(name, []).append(index)
+                if full_tiles_miss and method in (
+                    "capped single-model propagation", "corroborated direct gap tiles", "capped gap propagation"
+                ):
+                    subset = stats[f"{method} on full-rerun misses"]
+                    score_face(subset, any(matches(box, target) for box in boxes), visible, mask)
+                    score_spill(subset, mask, any_face)
+                    subset["baseline_outside_face_pixels"] += int(np.count_nonzero(boundary_mask & ~any_face))
                 if missing_anchor_miss and method in (
                     "boundary extension plus direct tiles", "tiles with propagation rerun",
                     "confirmed tiles with 3-frame flow",
@@ -322,6 +353,11 @@ def main():
     parser.add_argument("--tiles", type=Path, help="compare tiled detections with and without propagation")
     parser.add_argument("--missing-anchor-frames", type=Path,
                         help="save the indices of remaining zero-coverage missing-anchor cases")
+    parser.add_argument("--tile-zero-frames", type=Path,
+                        help="save the indices still at zero coverage after the full tiled rerun")
+    parser.add_argument("--gap-dsfd", type=Path, help="alternate DSFD tiles for independently confirmed gaps")
+    parser.add_argument("--gap-ego", type=Path, help="tiled EgoBlur corroboration for capped gap propagation")
+    parser.add_argument("--gap-probe-frames", type=Path, help="save annotation-free corroboration probe indices")
     parser.add_argument("--clips", nargs="+", help="score only the given source stems")
     parser.add_argument("datasets", nargs="*", default=["slit-v0", "speed-v0"])
     args = parser.parse_args()
@@ -333,20 +369,29 @@ def main():
         parser.error("--extend-boundaries requires --register-background for the comparison")
     if (args.tiles or args.missing_anchor_frames) and not args.extend_boundaries:
         parser.error("--tiles and --missing-anchor-frames require --extend-boundaries")
+    if (args.tile_zero_frames or args.gap_dsfd or args.gap_ego or args.gap_probe_frames) and not args.tiles:
+        parser.error("gap comparisons and frame plans require --tiles")
     dsfd, heads = video_predictions(args.dsfd), video_predictions(args.heads)
     poses = video_predictions(args.pose) if args.pose else None
     tiles = video_predictions(args.tiles) if args.tiles else None
     missing_plan = {} if args.missing_anchor_frames else None
+    tile_zero_plan = {} if args.tile_zero_frames else None
+    gap_probe_plan = {} if args.gap_probe_frames else None
+    gap_dsfd = video_predictions(args.gap_dsfd) if args.gap_dsfd else None
+    gap_ego = video_predictions(args.gap_ego) if args.gap_ego else None
     result = {dataset: score_dataset(args.data / dataset, args.detections / dataset / "detections",
                                      tracking=args.tracking or bool(dsfd or heads), dsfd=dsfd,
                                      heads=heads, poses=poses, clips=args.clips,
                                      registration=args.register_background, boundaries=args.extend_boundaries,
-                                     tiles=tiles, missing_plan=missing_plan)
+                                     tiles=tiles, missing_plan=missing_plan, tile_zero_plan=tile_zero_plan,
+                                     gap_dsfd=gap_dsfd, gap_ego=gap_ego, gap_probe_plan=gap_probe_plan)
               for dataset in args.datasets}
-    if args.missing_anchor_frames:
-        with args.missing_anchor_frames.open("x") as file:
-            json.dump(missing_plan, file, indent=2)
-            file.write("\n")
+    for path, plan in ((args.missing_anchor_frames, missing_plan), (args.tile_zero_frames, tile_zero_plan),
+                       (args.gap_probe_frames, gap_probe_plan)):
+        if path:
+            with path.open("x") as file:
+                json.dump(plan, file, indent=2)
+                file.write("\n")
     if args.real_stills:
         result["real_occluded"] = score_real_stills(args.data, *args.real_stills)
     print(json.dumps(result, indent=2))

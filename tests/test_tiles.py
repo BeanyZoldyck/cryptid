@@ -2,10 +2,43 @@ import unittest
 
 import numpy as np
 
+from cryptid.tile_gaps import gap_tile_masks, probe_frames
 from cryptid.tiles import add_tiled_anchors, confirmed_tile_anchors, map_box, tiled_detections
 
 
 class TileTests(unittest.TestCase):
+    def test_gap_prop_requires_two_detectors_and_two_sides(self):
+        shape = (100, 100)
+        images = [np.zeros(shape, np.uint8)] * 3
+        dsfd = {0: [(10, 10, 30, 30, .15)], 2: [(14, 10, 34, 30, .15)]}
+        ego = {0: [(10, 10, 30, 30, .7)], 2: [(14, 10, 34, 30, .7)]}
+        empty = [[], [], []]
+        self.assertEqual(gap_tile_masks(images, empty, dsfd, ego, shape)[1], [(9, 7, 35, 33)])
+        self.assertEqual(gap_tile_masks(images, empty, dsfd, ego, shape, propagate=False)[1], [])
+        self.assertEqual(gap_tile_masks(images, empty, dsfd, {0: ego[0]}, shape)[1], [])
+        self.assertEqual(gap_tile_masks(images, empty, dsfd, {}, shape), empty)
+
+    def test_no_growth_over_known_masks_or_beyond_frame_budget(self):
+        shape = (100, 100)
+        images = [np.zeros(shape, np.uint8)]
+        baseline = [[(8, 8, 36, 36)]]
+        dsfd = {0: [(10, 10, 30, 30, .9), (40, 40, 95, 95, .9)]}
+        self.assertEqual(probe_frames(dsfd, baseline, shape), [0])
+        self.assertEqual(gap_tile_masks(images, baseline, dsfd, dsfd, shape), baseline)
+
+    def test_gap_budget_is_shared_between_candidates(self):
+        shape = (100, 100)
+        detections = {0: [(10, 10, 30, 30, .9), (50, 50, 70, 70, .8)]}
+        after = gap_tile_masks([np.zeros(shape, np.uint8)], [[]], detections, detections, shape)
+        self.assertEqual(after, [[(7, 7, 33, 33)]])
+
+    def test_gap_propagation_does_not_bridge_a_cut(self):
+        shape = (100, 100)
+        dark, light = np.zeros(shape, np.uint8), np.full(shape, 220, np.uint8)
+        boxes = {0: [(10, 10, 30, 30, .9)], 2: [(10, 10, 30, 30, .9)]}
+        result = gap_tile_masks([dark, light, light], [[], [], []], boxes, boxes, shape)
+        self.assertEqual(result[1], [])
+
     def test_discards_internal_seams_but_retains_native_frame_edges(self):
         shape = (100, 120)
         self.assertIsNone(map_box((0, 9, 22, 31, 0.9), (30, 0, 100, 60), shape))

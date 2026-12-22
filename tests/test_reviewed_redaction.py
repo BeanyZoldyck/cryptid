@@ -9,6 +9,7 @@ import numpy as np
 
 from cryptid.pose import add_pose_masks, head_from_pose
 from cryptid.registration import extend_boundaries, register_masks, registration_miss_reason
+from cryptid.tile_gaps import gap_tile_masks
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -242,6 +243,21 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue(all(row["reviewed"] is False for row in json.loads(review.read_text())["frames"]))
         with self.assertRaisesRegex(ValueError, "not reviewed"):
             render(self.source, review, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_corroborated_gap_masks_cannot_approve_a_frame(self):
+        approvals = json.loads(self.review.read_text())
+        baseline = [entry["boxes"] for entry in approvals["frames"]]
+        with video(self.source) as capture:
+            clip = list(frames(capture))
+        corroborated = {1: [(1, 18, 7, 26, 0.9)]}
+        masks = gap_tile_masks(clip, baseline, corroborated, corroborated, clip[0].shape[:2])
+        self.assertGreater(len(masks[1]), len(baseline[1]))
+        for entry, boxes in zip(approvals["frames"], masks, strict=True):
+            entry["boxes"] = boxes
+        self.review.write_text(json.dumps(approvals))
+        with self.assertRaisesRegex(ValueError, "not reviewed"):
+            render(self.source, self.review, self.output)
         self.assertFalse(self.output.exists())
 
     def test_reviewed_masks_are_opaque_and_output_cannot_be_overwritten(self):

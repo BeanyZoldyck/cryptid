@@ -82,14 +82,18 @@ def egoblur(args):
                             score_threshold=args.floor, nms_iou_threshold=0.5,
                             resize_aug={"min_size_test": RESIZE_MIN_GEN2, "max_size_test": RESIZE_MAX_GEN2})
 
-    def predict(frame):
-        tensor = torch.from_numpy(frame).cuda().permute(2, 0, 1)[None]
+    def predict_batch(frames, _zoom=None):
+        tensor = torch.from_numpy(frames).cuda().permute(0, 3, 1, 2)
         with patch_instances(fields=PATCH_INSTANCES_FIELDS):
             batch, original, resized = model.pre_process(tensor)
             boxes, scores = model._post_process(model.inference(batch), resized, original)
-        return np.column_stack((boxes[0], scores[0])).tolist()
+        return [np.column_stack((b, s)).tolist() for b, s in zip(boxes, scores, strict=True)]
 
-    return predict
+    if args.tiled:
+        from cryptid.tiles import tiled_detections
+
+        return lambda frame: tiled_detections(frame, predict_batch)
+    return lambda frame: predict_batch(frame[None])[0]
 
 
 def head(args):
@@ -135,7 +139,7 @@ def main():
     parser.add_argument("--negatives", type=Path)
     parser.add_argument("--images", type=Path, help="directory of annotated holdout JPEGs")
     parser.add_argument("--include-slit", action="store_true", help="include moving-slit stress clips")
-    parser.add_argument("--tiled", action="store_true", help="DSFD over two scales of overlapping crops")
+    parser.add_argument("--tiled", action="store_true", help="DSFD or EgoBlur over two scales of overlapping crops")
     parser.add_argument("--frames", type=Path,
                         help="only run source indices named in a dataset → clip → frame list JSON")
     parser.add_argument("--frame-context", type=int, default=0, help="also run this many neighbors on either side")
@@ -144,8 +148,8 @@ def main():
     args = parser.parse_args()
     if args.stride < 1 or not torch.cuda.is_available():
         parser.error("positive stride and CUDA are required")
-    if args.tiled and args.model != "dsfd":
-        parser.error("--tiled requires DSFD")
+    if args.tiled and args.model not in ("dsfd", "egoblur"):
+        parser.error("--tiled requires DSFD or EgoBlur")
     if args.frame_context < 0:
         parser.error("--frame-context must be nonnegative")
     selected = json.loads(args.frames.read_text()) if args.frames else None

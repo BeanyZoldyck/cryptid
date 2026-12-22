@@ -168,7 +168,7 @@ def registration_miss_reason(index, target_anchors, coordinates, radius=REGISTRA
     return "agreement without target coverage"
 
 
-def _visual_shots(frames):
+def visual_shots(frames):
     """Yield intervals and whether their edges may support extrapolation."""
     start, count = 0, 0
     confirmed_start = True  # A clip edge cannot have an anchor beyond it.
@@ -216,7 +216,7 @@ def extend_boundaries(frames, anchors, masks, shape, *, radius=3, allow_uncertai
         raise ValueError("Expected matched anchors and masks and a positive boundary radius")
     result = [list(boxes) for boxes in masks]
     count = 0
-    for start, end, confirmed_start, confirmed_end in _visual_shots(frames):
+    for start, end, confirmed_start, confirmed_end in visual_shots(frames):
         if end > len(anchors):
             raise ValueError("More source frames than anchors")
         count = end
