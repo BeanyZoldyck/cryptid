@@ -57,6 +57,8 @@ Freeman4 frames, covering 63.24% of their combined annotated target
 pixels. It did not improve complete-frame coverage on the holdout.
 Girl's already-high outside-target area came from the baseline pipeline;
 registration added nothing to it. See the [raw counts](background-registration.json).
+The [boundary follow-up](boundary-extrapolation.md) audits the 186 remaining
+stress misses and tests a bounded one-sided fallback.
 
 ## Release verification
 

@@ -1,0 +1,228 @@
+{
+  "stress": {
+    "faces-v0": {
+      "flow, pose and background registration": {
+        "targets": 814,
+        "box_hits": 775,
+        "fully_masked": 755,
+        "zero_coverage": 8,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 44439,
+        "outside_face_pixels": 43717724,
+        "frame_pixels": 187545600
+      },
+      "registration plus permissive boundary extension": {
+        "targets": 814,
+        "box_hits": 775,
+        "fully_masked": 755,
+        "zero_coverage": 8,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 44439,
+        "outside_face_pixels": 43717724,
+        "frame_pixels": 187545600
+      },
+      "registration plus boundary extension": {
+        "targets": 814,
+        "box_hits": 775,
+        "fully_masked": 755,
+        "zero_coverage": 8,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 44439,
+        "outside_face_pixels": 43717724,
+        "frame_pixels": 187545600
+      },
+      "registration zero-coverage causes": {
+        "missing target anchor": 8
+      },
+      "boundary on previously zero-coverage frames": {
+        "targets": 8,
+        "box_hits": 0,
+        "fully_masked": 0,
+        "zero_coverage": 8,
+        "visible_pixels": 23639,
+        "exposed_pixels": 23639,
+        "outside_face_pixels": 129518,
+        "frame_pixels": 1843200,
+        "baseline_outside_face_pixels": 129518
+      }
+    },
+    "slit-v0": {
+      "flow, pose and background registration": {
+        "targets": 618,
+        "box_hits": 441,
+        "fully_masked": 352,
+        "zero_coverage": 176,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 713513,
+        "outside_face_pixels": 25220936,
+        "frame_pixels": 142387200
+      },
+      "registration plus permissive boundary extension": {
+        "targets": 618,
+        "box_hits": 441,
+        "fully_masked": 352,
+        "zero_coverage": 176,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 713513,
+        "outside_face_pixels": 25220936,
+        "frame_pixels": 142387200
+      },
+      "registration plus boundary extension": {
+        "targets": 618,
+        "box_hits": 441,
+        "fully_masked": 352,
+        "zero_coverage": 176,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 713513,
+        "outside_face_pixels": 25220936,
+        "frame_pixels": 142387200
+      },
+      "registration zero-coverage causes": {
+        "missing target anchor": 164,
+        "registration disconnected anchors": 8,
+        "agreement without target coverage": 1,
+        "registered anchors disagree": 3
+      },
+      "boundary on previously zero-coverage frames": {
+        "targets": 176,
+        "box_hits": 1,
+        "fully_masked": 0,
+        "zero_coverage": 176,
+        "visible_pixels": 685378,
+        "exposed_pixels": 685378,
+        "outside_face_pixels": 1392576,
+        "frame_pixels": 40550400,
+        "baseline_outside_face_pixels": 1392576
+      }
+    },
+    "speed-v0": {
+      "flow, pose and background registration": {
+        "targets": 10,
+        "box_hits": 8,
+        "fully_masked": 8,
+        "zero_coverage": 2,
+        "visible_pixels": 343440,
+        "exposed_pixels": 68688,
+        "outside_face_pixels": 477733,
+        "frame_pixels": 2304000
+      },
+      "registration plus permissive boundary extension": {
+        "targets": 10,
+        "box_hits": 9,
+        "fully_masked": 10,
+        "zero_coverage": 0,
+        "visible_pixels": 343440,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 623973,
+        "frame_pixels": 2304000
+      },
+      "registration plus boundary extension": {
+        "targets": 10,
+        "box_hits": 9,
+        "fully_masked": 10,
+        "zero_coverage": 0,
+        "visible_pixels": 343440,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 623973,
+        "frame_pixels": 2304000
+      },
+      "registration zero-coverage causes": {
+        "missing target anchor": 2
+      },
+      "boundary recoveries by registration miss cause": {
+        "missing target anchor": 2
+      },
+      "boundary on previously zero-coverage frames": {
+        "targets": 2,
+        "box_hits": 1,
+        "fully_masked": 2,
+        "zero_coverage": 0,
+        "visible_pixels": 68688,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 146240,
+        "frame_pixels": 460800,
+        "baseline_outside_face_pixels": 0
+      }
+    }
+  },
+  "holdout": {
+    "BlurFace": {
+      "flow, pose and background registration": {
+        "targets": 493,
+        "box_hits": 493,
+        "fully_masked": 493,
+        "zero_coverage": 0,
+        "visible_pixels": 5916542,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 15413203,
+        "frame_pixels": 151449600
+      },
+      "registration plus permissive boundary extension": {
+        "targets": 493,
+        "box_hits": 493,
+        "fully_masked": 493,
+        "zero_coverage": 0,
+        "visible_pixels": 5916542,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 15504117,
+        "frame_pixels": 151449600
+      },
+      "registration plus boundary extension": {
+        "targets": 493,
+        "box_hits": 493,
+        "fully_masked": 493,
+        "zero_coverage": 0,
+        "visible_pixels": 5916542,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 15443941,
+        "frame_pixels": 151449600
+      }
+    },
+    "DragonBaby": {
+      "flow, pose and background registration": {
+        "targets": 113,
+        "box_hits": 112,
+        "fully_masked": 111,
+        "zero_coverage": 1,
+        "visible_pixels": 561720,
+        "exposed_pixels": 4615,
+        "outside_face_pixels": 1853940,
+        "frame_pixels": 26035200
+      },
+      "registration plus permissive boundary extension": {
+        "targets": 113,
+        "box_hits": 112,
+        "fully_masked": 111,
+        "zero_coverage": 1,
+        "visible_pixels": 561720,
+        "exposed_pixels": 4615,
+        "outside_face_pixels": 1999372,
+        "frame_pixels": 26035200
+      },
+      "registration plus boundary extension": {
+        "targets": 113,
+        "box_hits": 112,
+        "fully_masked": 111,
+        "zero_coverage": 1,
+        "visible_pixels": 561720,
+        "exposed_pixels": 4615,
+        "outside_face_pixels": 1862777,
+        "frame_pixels": 26035200
+      },
+      "registration zero-coverage causes": {
+        "registered anchors disagree": 1
+      },
+      "boundary on previously zero-coverage frames": {
+        "targets": 1,
+        "box_hits": 0,
+        "fully_masked": 0,
+        "zero_coverage": 1,
+        "visible_pixels": 4550,
+        "exposed_pixels": 4550,
+        "outside_face_pixels": 3380,
+        "frame_pixels": 230400,
+        "baseline_outside_face_pixels": 3380
+      }
+    }
+  }
+}

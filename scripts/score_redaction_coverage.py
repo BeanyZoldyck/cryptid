@@ -11,7 +11,7 @@ from benchmark_video_gate import matches
 from cryptid.egoblur import egoblur_mask, read_frames
 from cryptid.geometry import visible_mask_frame
 from cryptid.pose import add_pose_masks
-from cryptid.registration import register_masks
+from cryptid.registration import extend_boundaries, register_masks, registration_miss_reason, shot_coordinates
 from cryptid.temporal import overlap, pad_boxes, select_boxes
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 from render_occlusion_recovery import DSFD_THRESHOLD, EGO_LOW_THRESHOLD
@@ -53,7 +53,7 @@ def score_spill(stats, mask, any_face):
 
 
 def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, poses=None, clips=None,
-                  registration=False):
+                  registration=False, boundaries=False):
     stats = defaultdict(Counter)
     manifest = json.loads((data / "manifest.json").read_text())
     for clip in manifest["videos"]:
@@ -96,9 +96,22 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
                     pose_masks = add_pose_masks(whole, pose_boxes, shape)
                     candidates["flow plus all pose candidates"] = pose_masks
                     if registration:
-                        candidates["flow, pose and background registration"] = register_masks(
-                            images, anchors, pose_masks, shape
-                        )
+                        coordinates = shot_coordinates(images, pose_masks)
+                        registered = register_masks(images, anchors, pose_masks, shape, coordinates=coordinates)
+                        candidates["flow, pose and background registration"] = registered
+                        if boundaries:
+                            candidates["registration plus permissive boundary extension"] = extend_boundaries(
+                                images, anchors, registered, shape, allow_uncertain=True
+                            )
+                            candidates["registration plus boundary extension"] = extend_boundaries(
+                                images, anchors, registered, shape
+                            )
+                            target_anchors = [
+                                [b for b in frame_boxes if any(
+                                    face["target"] and not face["invalid"] and face["visible_fraction"] > 0
+                                    and matches(b, face) for face in frame["faces"]
+                                )] for frame, frame_boxes in zip(annotations, anchors, strict=True)
+                            ]
         for index, (annotation, raw, clean, filled, long_filled, extended, lowered) in enumerate(zip(
             annotations, detection["frames"], default, bridge, long_bridge, holds, low, strict=True
         )):
@@ -131,6 +144,7 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
                 score_spill(stats[method], mask, any_face)
             whole_head_mask = None
             pose_mask = None
+            registration_mask = None
             for method, by_frame in candidates.items():
                 boxes = by_frame[index]
                 mask = box_mask(shape, boxes, 0)
@@ -154,6 +168,18 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
                     score_face(subset, any(matches(box, target) for box in boxes), visible, mask)
                     score_spill(subset, mask, any_face)
                     subset["baseline_outside_face_pixels"] += int(np.count_nonzero(pose_mask & ~any_face))
+                if method == "flow, pose and background registration":
+                    registration_mask = mask
+                if method == "registration plus boundary extension" and not (registration_mask & visible).any():
+                    reason = registration_miss_reason(index, target_anchors, coordinates)
+                    stats["registration zero-coverage causes"][reason] += 1
+                    covered = int(np.count_nonzero(mask & visible))
+                    if covered:
+                        stats["boundary recoveries by registration miss cause"][reason] += 1
+                    subset = stats["boundary on previously zero-coverage frames"]
+                    score_face(subset, any(matches(box, target) for box in boxes), visible, mask)
+                    score_spill(subset, mask, any_face)
+                    subset["baseline_outside_face_pixels"] += int(np.count_nonzero(registration_mask & ~any_face))
     return stats
 
 
@@ -246,6 +272,8 @@ def main():
     parser.add_argument("--pose", type=Path, help="compare whole-head masks with independent pose candidates")
     parser.add_argument("--register-background", action="store_true",
                         help="compare pose-assisted masks with two-sided background registration")
+    parser.add_argument("--extend-boundaries", action="store_true",
+                        help="test three-frame one-sided extrapolation and audit registration misses")
     parser.add_argument("--clips", nargs="+", help="score only the given source stems")
     parser.add_argument("datasets", nargs="*", default=["slit-v0", "speed-v0"])
     args = parser.parse_args()
@@ -253,12 +281,14 @@ def main():
         parser.error("--pose requires --heads for the whole-head comparison")
     if args.register_background and not args.pose:
         parser.error("--register-background requires --pose for the comparison")
+    if args.extend_boundaries and not args.register_background:
+        parser.error("--extend-boundaries requires --register-background for the comparison")
     dsfd, heads = video_predictions(args.dsfd), video_predictions(args.heads)
     poses = video_predictions(args.pose) if args.pose else None
     result = {dataset: score_dataset(args.data / dataset, args.detections / dataset / "detections",
                                      tracking=args.tracking or bool(dsfd or heads), dsfd=dsfd,
                                      heads=heads, poses=poses, clips=args.clips,
-                                     registration=args.register_background)
+                                     registration=args.register_background, boundaries=args.extend_boundaries)
               for dataset in args.datasets}
     if args.real_stills:
         result["real_occluded"] = score_real_stills(args.data, *args.real_stills)

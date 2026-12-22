@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 
 from cryptid.pose import add_pose_masks, head_from_pose
-from cryptid.registration import register_masks
+from cryptid.registration import extend_boundaries, register_masks, registration_miss_reason
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -16,6 +16,50 @@ from redact_reviewed import frames, propose, render, suggest_frames, video
 
 
 class TrackingTests(unittest.TestCase):
+    def test_one_sided_boundary_extrapolation_tracks_motion_without_chaining(self):
+        image = np.zeros((120, 160), np.uint8)
+        left, right = (30, 30, 60, 60), (35, 30, 65, 60)
+        anchors = [[left], [right], [], [], []]
+        result = extend_boundaries([image] * 5, anchors, anchors, image.shape)
+        self.assertAlmostEqual((result[4][0][0] + result[4][0][2]) / 2, 65, delta=1)
+        six = [*anchors, []]
+        self.assertEqual(extend_boundaries([image] * 6, six, six, image.shape)[5], [])
+        start = [[], [], [], [left], [right]]
+        result = extend_boundaries([image] * 5, start, start, image.shape)
+        self.assertAlmostEqual((result[0][0][0] + result[0][0][2]) / 2, 30, delta=1)
+
+    def test_boundary_extrapolation_does_not_cross_low_contrast_cuts(self):
+        rng = np.random.default_rng(94)
+        left = rng.integers(115, 141, (120, 160), dtype=np.uint8)
+        right = rng.integers(115, 141, (120, 160), dtype=np.uint8)
+        left = cv2.resize(left[::4, ::4], (160, 120), interpolation=cv2.INTER_NEAREST)
+        right = cv2.resize(right[::4, ::4], (160, 120), interpolation=cv2.INTER_NEAREST)
+        anchors = [[(30, 30, 60, 60)], [(35, 30, 65, 60)], []]
+        self.assertEqual(extend_boundaries([left, left, right], anchors, anchors, left.shape)[2], [])
+
+    def test_luma_only_break_blocks_crossing_without_authorizing_extension(self):
+        low = np.tile(np.arange(160, dtype=np.uint8) // 2, (120, 1))
+        high = low + 60
+        frames = [low] * 4 + [high] * 6
+        anchors = [[] for _ in frames]
+        anchors[5] = [(50, 30, 80, 60)]
+        anchors[6] = [(55, 30, 85, 60)]
+        self.assertEqual(extend_boundaries(frames, anchors, anchors, low.shape)[4], [])
+        self.assertTrue(extend_boundaries(frames, anchors, anchors, low.shape, allow_uncertain=True)[4])
+
+    def test_registration_miss_audit_distinguishes_the_failed_requirements(self):
+        left, right = (10, 20, 35, 60), (100, 20, 125, 60)
+        transforms = [np.eye(3)] * 3
+        stable = ([0, 0, 0], transforms)
+        broken = ([0, 1, 1], transforms)
+        self.assertEqual(registration_miss_reason(1, [[left], [], []], stable), "missing target anchor")
+        self.assertEqual(registration_miss_reason(1, [[left], [], [left]], broken),
+                         "registration disconnected anchors")
+        self.assertEqual(registration_miss_reason(1, [[left], [], [right]], stable),
+                         "registered anchors disagree")
+        self.assertEqual(registration_miss_reason(1, [[left], [], [left]], stable),
+                         "agreement without target coverage")
+
     def test_registration_uses_translated_background_and_both_anchors(self):
         rng = np.random.default_rng(71)
         background = rng.integers(0, 255, (360, 640), dtype=np.uint8)

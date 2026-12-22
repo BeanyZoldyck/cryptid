@@ -1,15 +1,25 @@
-"""Shot-local background registration for two-sided mask suggestions."""
+"""Shot-local background registration and bounded boundary suggestions."""
 
 import cv2
 import numpy as np
 
 from cryptid.temporal import overlap
 
+REGISTRATION_RADIUS = 45
+
+
+def _thumbnail(gray):
+    return cv2.resize(gray, (48, 32), interpolation=cv2.INTER_AREA)
+
+
+def _strong_cut(previous, current):
+    return cv2.absdiff(previous, current).mean() > 30
+
 
 def _registration(previous, current, excluded, current_excluded):
     """Map the preceding frame into the current one using background points."""
     height, width = previous.shape
-    if cv2.absdiff(cv2.resize(previous, (48, 32)), cv2.resize(current, (48, 32))).mean() > 30:
+    if _strong_cut(cv2.resize(previous, (48, 32)), cv2.resize(current, (48, 32))):
         return None
     points = cv2.goodFeaturesToTrack(previous, 280, 0.012, 5, mask=excluded)
     if points is None or len(points) < 12:
@@ -65,7 +75,7 @@ def _background(frame, masks):
     return resized, allowed, np.diag((sx, sy, 1))
 
 
-def _shot_coordinates(frames, masks):
+def shot_coordinates(frames, masks):
     shots, transforms = [], []
     shot = 0
     previous = previous_allowed = None
@@ -103,7 +113,7 @@ def _project_neighbors(anchors, shots, transforms, shot, into_frame, indices):
     return projected
 
 
-def register_masks(frames, anchors, masks, shape, *, radius=45):
+def register_masks(frames, anchors, masks, shape, *, radius=REGISTRATION_RADIUS, coordinates=None):
     """Propose masks only where independent anchors agree on both sides.
 
     Registration breaks isolate shots or untrustworthy intervals. Anchors
@@ -111,7 +121,7 @@ def register_masks(frames, anchors, masks, shape, *, radius=45):
     """
     if len(anchors) != len(masks) or radius < 1:
         raise ValueError("Expected matched anchors and masks and a positive registration radius")
-    shots, transforms = _shot_coordinates(frames, masks)
+    shots, transforms = shot_coordinates(frames, masks) if coordinates is None else coordinates
     result = [list(boxes) for boxes in masks]
     height, width = shape
     for i, (shot, transform, current) in enumerate(zip(shots, transforms, result, strict=True)):
@@ -137,4 +147,103 @@ def register_masks(frames, anchors, masks, shape, *, radius=45):
                 overlap(rect, present) >= 0.65 for present in current
             ):
                 current.append(rect)
+    return result
+
+
+def registration_miss_reason(index, target_anchors, coordinates, radius=REGISTRATION_RADIUS):
+    """Diagnose a known miss using annotation-matched anchors from the scorer."""
+    shots, transforms = coordinates
+    before = range(index - 1, max(-1, index - radius - 1), -1)
+    after = range(index + 1, min(len(shots), index + radius + 1))
+    if not any(target_anchors[j] for j in before) or not any(target_anchors[j] for j in after):
+        return "missing target anchor"
+    shot = shots[index]
+    into_frame = np.linalg.inv(transforms[index])
+    left = _project_neighbors(target_anchors, shots, transforms, shot, into_frame, before)
+    right = _project_neighbors(target_anchors, shots, transforms, shot, into_frame, after)
+    if not left or not right:
+        return "registration disconnected anchors"
+    if not any(overlap(a, b) >= 0.55 for a in left for b in right):
+        return "registered anchors disagree"
+    return "agreement without target coverage"
+
+
+def _visual_shots(frames):
+    """Yield intervals and whether their edges may support extrapolation."""
+    start, count = 0, 0
+    confirmed_start = True  # A clip edge cannot have an anchor beyond it.
+    previous = None
+    for index, frame in enumerate(frames):
+        gray = frame if frame.ndim == 2 else cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        thumb = _thumbnail(gray)
+        if previous is not None:
+            a = previous.astype(float).ravel()
+            b = thumb.astype(float).ravel()
+            a -= a.mean()
+            b -= b.mean()
+            norm = np.linalg.norm(a) * np.linalg.norm(b)
+            structure_changed = norm >= 16 * a.size and np.dot(a, b) < 0.55 * norm
+            luma_changed = _strong_cut(previous, thumb)
+            if luma_changed or structure_changed:
+                confirmed_end = luma_changed and structure_changed
+                yield start, index, confirmed_start, confirmed_end
+                start = index
+                confirmed_start = confirmed_end
+        count = index + 1
+        previous = thumb
+    if count:
+        yield start, count, confirmed_start, True
+
+
+def _extrapolate(near, far, near_index, far_index, frame_index, shape):
+    a, b = np.asarray(near), np.asarray(far)
+    size = a[2:] - a[:2]
+    velocity = ((a[:2] + a[2:]) - (b[:2] + b[2:])) / (2 * (near_index - far_index))
+    if (np.abs(velocity) > 0.20 * size).any():
+        return None
+    shift = velocity * (frame_index - near_index)
+    margin = (0.10 + 0.04 * abs(frame_index - near_index)) * size
+    left, top = np.floor(a[:2] + shift - margin).astype(int)
+    right, bottom = np.ceil(a[2:] + shift + margin).astype(int)
+    height, width = shape
+    box = max(0, int(left)), max(0, int(top)), min(width, int(right)), min(height, int(bottom))
+    return box if box[0] < box[2] and box[1] < box[3] else None
+
+
+def extend_boundaries(frames, anchors, masks, shape, *, radius=3, allow_uncertain=False):
+    """Suggest short one-sided extrapolations at the ends of visual shots."""
+    if radius < 1 or len(anchors) != len(masks):
+        raise ValueError("Expected matched anchors and masks and a positive boundary radius")
+    result = [list(boxes) for boxes in masks]
+    count = 0
+    for start, end, confirmed_start, confirmed_end in _visual_shots(frames):
+        if end > len(anchors):
+            raise ValueError("More source frames than anchors")
+        count = end
+        for direction, confirmed in ((-1, confirmed_end), (1, confirmed_start)):
+            if not confirmed and not allow_uncertain:
+                continue
+            edge = end - 1 if direction == -1 else start
+            for offset in range(min(radius, end - start)):
+                i = edge + direction * offset
+                for distance in range(1, radius + 1):
+                    near_index = i + direction * distance
+                    if not start <= near_index < end:
+                        break
+                    for near in anchors[near_index]:
+                        if any(overlap(near, present) >= 0.50 for present in result[i]):
+                            continue
+                        for history in range(1, radius + 1):
+                            far_index = near_index + direction * history
+                            if not start <= far_index < end:
+                                break
+                            far = max(anchors[far_index], key=lambda box: overlap(near, box), default=None)
+                            if far is None or overlap(near, far) < 0.55:
+                                continue
+                            box = _extrapolate(near, far, near_index, far_index, i, shape)
+                            if box is not None and not any(overlap(box, present) >= 0.50 for present in result[i]):
+                                result[i].append(box)
+                            break
+    if count != len(anchors):
+        raise ValueError("Fewer source frames than anchors")
     return result

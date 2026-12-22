@@ -15,6 +15,8 @@ for the coverage and spill trade-off.
 Use `--register-background` to propose masks where background-aligned
 detections on both sides of a gap agree. See the
 [registration benchmark](benchmarks/egoblur-gen2/background-registration.md).
+Use `--extend-boundaries` for the optional three-frame one-sided
+[boundary fallback](benchmarks/egoblur-gen2/boundary-extrapolation.md).
 
 ```sh
 uv run python scripts/redact_reviewed.py propose input.mp4 egoblur.json review.json
