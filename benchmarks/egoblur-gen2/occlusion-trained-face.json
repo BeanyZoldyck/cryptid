@@ -1,0 +1,162 @@
+{
+  "weights_sha256": {
+    "initial": "b038ca653b503453a94f6e12d76feca6840b2a97d7a1322b4498c5e922f29832",
+    "trained": "c86e6ef5da7c29a50ba142336505b7a6d5d0c27c1bdc9cd82620ae140ab97f1a"
+  },
+  "stress": {
+    "tiles with propagation rerun": {
+      "targets": 618,
+      "box_hits": 552,
+      "fully_masked": 407,
+      "zero_coverage": 71,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 193195,
+      "outside_face_pixels": 43180119,
+      "frame_pixels": 142387200
+    },
+    "partial-face baseline on zero-coverage frames": {
+      "targets": 71,
+      "box_hits": 7,
+      "fully_masked": 0,
+      "zero_coverage": 71,
+      "visible_pixels": 88211,
+      "exposed_pixels": 88211,
+      "outside_face_pixels": 2182585,
+      "frame_pixels": 16358400
+    },
+    "initial face detector": {
+      "targets": 618,
+      "box_hits": 552,
+      "fully_masked": 407,
+      "zero_coverage": 71,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 193195,
+      "outside_face_pixels": 43180119,
+      "frame_pixels": 142387200,
+      "raw_target_box_hits": 0
+    },
+    "initial face detector on baseline misses": {
+      "targets": 71,
+      "box_hits": 7,
+      "fully_masked": 0,
+      "zero_coverage": 71,
+      "visible_pixels": 88211,
+      "exposed_pixels": 88211,
+      "outside_face_pixels": 2182585,
+      "frame_pixels": 16358400,
+      "raw_target_box_hits": 0
+    },
+    "occlusion-trained face detector": {
+      "targets": 618,
+      "box_hits": 578,
+      "fully_masked": 422,
+      "zero_coverage": 45,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 159117,
+      "outside_face_pixels": 44108785,
+      "frame_pixels": 142387200,
+      "raw_target_box_hits": 42
+    },
+    "occlusion-trained face detector on baseline misses": {
+      "targets": 71,
+      "box_hits": 33,
+      "fully_masked": 15,
+      "zero_coverage": 45,
+      "visible_pixels": 88211,
+      "exposed_pixels": 54133,
+      "outside_face_pixels": 3111251,
+      "frame_pixels": 16358400,
+      "raw_target_box_hits": 42
+    }
+  },
+  "holdout": {
+    "FleetFace": {
+      "registration plus boundary extension": {
+        "targets": 707,
+        "box_hits": 707,
+        "fully_masked": 701,
+        "zero_coverage": 0,
+        "visible_pixels": 14735175,
+        "exposed_pixels": 5052,
+        "outside_face_pixels": 13678358,
+        "frame_pixels": 244339200
+      },
+      "initial face detector": {
+        "targets": 707,
+        "box_hits": 707,
+        "fully_masked": 701,
+        "zero_coverage": 0,
+        "visible_pixels": 14735175,
+        "exposed_pixels": 5052,
+        "outside_face_pixels": 13948799,
+        "frame_pixels": 244339200,
+        "raw_target_box_hits": 707
+      },
+      "occlusion-trained face detector": {
+        "targets": 707,
+        "box_hits": 707,
+        "fully_masked": 701,
+        "zero_coverage": 0,
+        "visible_pixels": 14735175,
+        "exposed_pixels": 5052,
+        "outside_face_pixels": 27925889,
+        "frame_pixels": 244339200,
+        "raw_target_box_hits": 707
+      }
+    },
+    "Mhyang": {
+      "registration plus boundary extension": {
+        "targets": 1490,
+        "box_hits": 1490,
+        "fully_masked": 1490,
+        "zero_coverage": 0,
+        "visible_pixels": 7449451,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 14075807,
+        "frame_pixels": 114432000
+      },
+      "initial face detector": {
+        "targets": 1490,
+        "box_hits": 1490,
+        "fully_masked": 1490,
+        "zero_coverage": 0,
+        "visible_pixels": 7449451,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 14077172,
+        "frame_pixels": 114432000,
+        "raw_target_box_hits": 1490
+      },
+      "occlusion-trained face detector": {
+        "targets": 1490,
+        "box_hits": 1490,
+        "fully_masked": 1490,
+        "zero_coverage": 0,
+        "visible_pixels": 7449451,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 20776634,
+        "frame_pixels": 114432000,
+        "raw_target_box_hits": 1490
+      }
+    }
+  },
+  "stress_counterexamples": [
+    {
+      "clip": "slit_01",
+      "frame": 10,
+      "visible": 1275,
+      "initial_covered": 0,
+      "trained_covered": 378,
+      "trained_spill_added": 26068,
+      "trained_mask_added": 26446
+    },
+    {
+      "clip": "slit_05",
+      "frame": 74,
+      "visible": 4940,
+      "initial_covered": 0,
+      "trained_covered": 0,
+      "trained_spill_added": 13132,
+      "trained_mask_added": 13132
+    }
+  ]
+}
