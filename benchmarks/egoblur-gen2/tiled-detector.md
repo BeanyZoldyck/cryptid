@@ -103,3 +103,5 @@ deduplication, adjacent-frame confirmation and the review gate.
    head and pose inputs, `--register-background` and `--extend-boundaries`.
 
 The [raw counts](tiled-detector.json) include the exact stress cohort.
+The [capped gap follow-up](corroborated-tile-gaps.md) tests independent
+corroboration on the 71 frames a full tiled rerun still left uncovered.

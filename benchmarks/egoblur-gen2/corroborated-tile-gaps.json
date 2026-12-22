@@ -1,0 +1,493 @@
+{
+  "previous_full_rerun_zero_indices": {
+    "slit-v0": {
+      "slit_00": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "slit_01": [
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "slit_02": [
+        1,
+        3,
+        4,
+        84,
+        85,
+        86,
+        89
+      ],
+      "slit_03": [
+        88
+      ],
+      "slit_04": [
+        41
+      ],
+      "slit_05": [
+        0,
+        74,
+        75,
+        76
+      ],
+      "slit_06": [
+        2,
+        3,
+        6
+      ],
+      "slit_07": [
+        6,
+        7,
+        8,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        89
+      ]
+    }
+  },
+  "probe_plans": {
+    "stress_context": {
+      "slit-v0": {
+        "slit_00": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81
+        ],
+        "slit_01": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "slit_02": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89
+        ],
+        "slit_03": [
+          86,
+          87,
+          88,
+          89
+        ],
+        "slit_04": [
+          39,
+          40,
+          41,
+          42,
+          43
+        ],
+        "slit_05": [
+          0,
+          1,
+          2,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78
+        ],
+        "slit_06": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "slit_07": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89
+        ]
+      }
+    },
+    "David2": {
+      "selected_frames": 537,
+      "stride": 2,
+      "independent_inferences": 269
+    }
+  },
+  "stress": {
+    "faces-v0": {
+      "registration plus boundary extension": {
+        "targets": 814,
+        "box_hits": 775,
+        "fully_masked": 755,
+        "zero_coverage": 8,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 44439,
+        "outside_face_pixels": 43717724,
+        "frame_pixels": 187545600
+      },
+      "tiles with propagation rerun": {
+        "targets": 814,
+        "box_hits": 777,
+        "fully_masked": 758,
+        "zero_coverage": 0,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 21754,
+        "outside_face_pixels": 43942377,
+        "frame_pixels": 187545600
+      },
+      "capped single-model propagation": {
+        "targets": 814,
+        "box_hits": 775,
+        "fully_masked": 755,
+        "zero_coverage": 8,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 44439,
+        "outside_face_pixels": 43717724,
+        "frame_pixels": 187545600
+      },
+      "corroborated direct gap tiles": {
+        "targets": 814,
+        "box_hits": 775,
+        "fully_masked": 755,
+        "zero_coverage": 8,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 44439,
+        "outside_face_pixels": 43717724,
+        "frame_pixels": 187545600
+      },
+      "capped gap propagation": {
+        "targets": 814,
+        "box_hits": 775,
+        "fully_masked": 755,
+        "zero_coverage": 8,
+        "visible_pixels": 11324129,
+        "exposed_pixels": 44439,
+        "outside_face_pixels": 43717724,
+        "frame_pixels": 187545600
+      }
+    },
+    "slit-v0": {
+      "registration plus boundary extension": {
+        "targets": 618,
+        "box_hits": 441,
+        "fully_masked": 352,
+        "zero_coverage": 176,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 713513,
+        "outside_face_pixels": 25220936,
+        "frame_pixels": 142387200
+      },
+      "tiles with propagation rerun": {
+        "targets": 618,
+        "box_hits": 552,
+        "fully_masked": 407,
+        "zero_coverage": 71,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 193195,
+        "outside_face_pixels": 43180119,
+        "frame_pixels": 142387200
+      },
+      "capped single-model propagation": {
+        "targets": 618,
+        "box_hits": 442,
+        "fully_masked": 352,
+        "zero_coverage": 175,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 709743,
+        "outside_face_pixels": 25237460,
+        "frame_pixels": 142387200
+      },
+      "capped single-model propagation on full-rerun misses": {
+        "targets": 71,
+        "box_hits": 2,
+        "fully_masked": 0,
+        "zero_coverage": 70,
+        "visible_pixels": 88211,
+        "exposed_pixels": 84441,
+        "outside_face_pixels": 579168,
+        "frame_pixels": 16358400,
+        "baseline_outside_face_pixels": 562644
+      },
+      "corroborated direct gap tiles": {
+        "targets": 618,
+        "box_hits": 441,
+        "fully_masked": 352,
+        "zero_coverage": 176,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 713513,
+        "outside_face_pixels": 25220936,
+        "frame_pixels": 142387200
+      },
+      "corroborated direct gap tiles on full-rerun misses": {
+        "targets": 71,
+        "box_hits": 1,
+        "fully_masked": 0,
+        "zero_coverage": 71,
+        "visible_pixels": 88211,
+        "exposed_pixels": 88211,
+        "outside_face_pixels": 562644,
+        "frame_pixels": 16358400,
+        "baseline_outside_face_pixels": 562644
+      },
+      "capped gap propagation": {
+        "targets": 618,
+        "box_hits": 441,
+        "fully_masked": 352,
+        "zero_coverage": 176,
+        "visible_pixels": 2765292,
+        "exposed_pixels": 713513,
+        "outside_face_pixels": 25220936,
+        "frame_pixels": 142387200
+      },
+      "capped gap propagation on full-rerun misses": {
+        "targets": 71,
+        "box_hits": 1,
+        "fully_masked": 0,
+        "zero_coverage": 71,
+        "visible_pixels": 88211,
+        "exposed_pixels": 88211,
+        "outside_face_pixels": 562644,
+        "frame_pixels": 16358400,
+        "baseline_outside_face_pixels": 562644
+      }
+    },
+    "speed-v0": {
+      "registration plus boundary extension": {
+        "targets": 10,
+        "box_hits": 9,
+        "fully_masked": 10,
+        "zero_coverage": 0,
+        "visible_pixels": 343440,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 623973,
+        "frame_pixels": 2304000
+      },
+      "tiles with propagation rerun": {
+        "targets": 10,
+        "box_hits": 9,
+        "fully_masked": 10,
+        "zero_coverage": 0,
+        "visible_pixels": 343440,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 623973,
+        "frame_pixels": 2304000
+      },
+      "capped single-model propagation": {
+        "targets": 10,
+        "box_hits": 9,
+        "fully_masked": 10,
+        "zero_coverage": 0,
+        "visible_pixels": 343440,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 623973,
+        "frame_pixels": 2304000
+      },
+      "corroborated direct gap tiles": {
+        "targets": 10,
+        "box_hits": 9,
+        "fully_masked": 10,
+        "zero_coverage": 0,
+        "visible_pixels": 343440,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 623973,
+        "frame_pixels": 2304000
+      },
+      "capped gap propagation": {
+        "targets": 10,
+        "box_hits": 9,
+        "fully_masked": 10,
+        "zero_coverage": 0,
+        "visible_pixels": 343440,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 623973,
+        "frame_pixels": 2304000
+      }
+    }
+  },
+  "holdout": {
+    "David2": {
+      "registration plus boundary extension": {
+        "targets": 537,
+        "box_hits": 537,
+        "fully_masked": 537,
+        "zero_coverage": 0,
+        "visible_pixels": 504420,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 1567928,
+        "frame_pixels": 41241600
+      },
+      "tiles with propagation rerun": {
+        "targets": 537,
+        "box_hits": 537,
+        "fully_masked": 537,
+        "zero_coverage": 0,
+        "visible_pixels": 504420,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 1974073,
+        "frame_pixels": 41241600
+      },
+      "capped single-model propagation": {
+        "targets": 537,
+        "box_hits": 537,
+        "fully_masked": 537,
+        "zero_coverage": 0,
+        "visible_pixels": 504420,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 1568650,
+        "frame_pixels": 41241600
+      },
+      "corroborated direct gap tiles": {
+        "targets": 537,
+        "box_hits": 537,
+        "fully_masked": 537,
+        "zero_coverage": 0,
+        "visible_pixels": 504420,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 1567928,
+        "frame_pixels": 41241600
+      },
+      "capped gap propagation": {
+        "targets": 537,
+        "box_hits": 537,
+        "fully_masked": 537,
+        "zero_coverage": 0,
+        "visible_pixels": 504420,
+        "exposed_pixels": 0,
+        "outside_face_pixels": 1567928,
+        "frame_pixels": 41241600
+      }
+    }
+  },
+  "stress_diagnostics": {
+    "target_centered_dsfd_above_point10": 23,
+    "target_centered_egoblur_above_point10": 1,
+    "both_on_same_frame": 0,
+    "target_centered_corroboration": 0,
+    "visible_oracle_within_budget": 71,
+    "largest_visible_oracle_frame_fraction": 0.07793
+  }
+}
