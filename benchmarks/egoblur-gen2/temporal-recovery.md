@@ -75,3 +75,5 @@ uv run --with scipy python scripts/benchmark_temporal.py \
 
 See [`temporal-recovery.json`](temporal-recovery.json) for the full counts,
 including mean exposure and frames where at least half the target was masked.
+The [full-coverage follow-up](redaction-coverage.md) tests real occlusion stills
+and measures complete masking on the moving-slit and motion-blur clips.

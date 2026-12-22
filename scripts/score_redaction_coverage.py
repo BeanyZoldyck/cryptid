@@ -1,0 +1,182 @@
+"""Score complete face masking on stress clips and held-out real occlusion stills."""
+
+import argparse
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+
+from benchmark_video_gate import matches
+from cryptid.egoblur import egoblur_mask
+from cryptid.geometry import visible_mask_frame
+from cryptid.temporal import overlap, pad_boxes, select_boxes
+from render_occlusion_recovery import DSFD_THRESHOLD, EGO_LOW_THRESHOLD
+
+EGO_DEFAULT = 0.67416
+
+
+def box_mask(shape, boxes, margin):
+    """Rasterize boxes with an optional per-side margin relative to box size."""
+    height, width = shape
+    mask = np.zeros(shape, dtype=bool)
+    for left, top, right, bottom in boxes:
+        dx, dy = (right - left) * margin, (bottom - top) * margin
+        x1, y1 = max(0, int(np.floor(left - dx))), max(0, int(np.floor(top - dy)))
+        x2, y2 = min(width, int(np.ceil(right + dx))), min(height, int(np.ceil(bottom + dy)))
+        if x1 < x2 and y1 < y2:
+            mask[y1:y2, x1:x2] = True
+    return mask
+
+
+def score_face(stats, hit, visible, mask):
+    pixels = int(np.count_nonzero(visible))
+    leaked = int(np.count_nonzero(visible & ~mask))
+    stats.update({
+        "targets": 1,
+        "box_hits": int(hit),
+        "fully_masked": int(leaked == 0),
+        "zero_coverage": int(leaked == pixels),
+        "visible_pixels": pixels,
+        "exposed_pixels": leaked,
+    })
+
+
+def score_spill(stats, mask, any_face):
+    stats.update({
+        "outside_face_pixels": int(np.count_nonzero(mask & ~any_face)),
+        "frame_pixels": mask.size,
+    })
+
+
+def score_dataset(data, detections):
+    stats = defaultdict(Counter)
+    manifest = json.loads((data / "manifest.json").read_text())
+    for clip in manifest["videos"]:
+        name = Path(clip["file"]).stem
+        shape = clip["height"], clip["width"]
+        annotations = json.loads((data / clip["annotations"]).read_text())["frames"]
+        detection = json.loads((detections / f"{name}.json").read_text())
+        default = [[b[:4] for b in boxes if b[4] > detection["default_threshold"]]
+                   for boxes in detection["frames"]]
+        low = [[b[:4] for b in boxes if b[4] > EGO_LOW_THRESHOLD] for boxes in detection["frames"]]
+        bridge = pad_boxes(default)
+        long_bridge = pad_boxes(default, radius=15)
+        holds = pad_boxes(default, extend=True)
+        for annotation, raw, clean, filled, long_filled, extended, lowered in zip(
+            annotations, detection["frames"], default, bridge, long_bridge, holds, low, strict=True
+        ):
+            any_face = np.zeros(shape, dtype=bool)
+            visible = None
+            for face in annotation["faces"]:
+                if face["invalid"]:
+                    continue
+                region = visible_mask_frame(face["box"], annotation["occluders"], shape[1], shape[0])
+                any_face |= region
+                if face["target"]:
+                    target, visible = face, region
+            if visible is None or not visible.any():
+                continue
+            oracle = [b[:4] for b in raw if matches(b, target)]
+            variants = (
+                ("default ellipse", clean, egoblur_mask(shape, clean)),
+                ("3-frame bridge ellipse", filled, egoblur_mask(shape, filled)),
+                ("3-frame bridge box", filled, box_mask(shape, filled, 0)),
+                ("3-frame bridge padded box", filled, box_mask(shape, filled, 0.10)),
+                ("15-frame bridge padded box", long_filled, box_mask(shape, long_filled, 0.10)),
+                ("3-frame hold padded box", extended, box_mask(shape, extended, 0.10)),
+                ("global 0.25 padded box", lowered, box_mask(shape, lowered, 0.10)),
+                # An oracle that may use all stored proposals centered in the target.
+                # This measures whether the proposal set contains useful candidates.
+                ("oracle proposal padded box", oracle, box_mask(shape, oracle, 0.10)),
+            )
+            for method, boxes, mask in variants:
+                score_face(stats[method], any(matches(box, target) for box in boxes), visible, mask)
+                score_spill(stats[method], mask, any_face)
+    return stats
+
+
+def still_predictions(path):
+    return {row["image"]: row["boxes"] for row in map(json.loads, path.read_text().splitlines())}
+
+
+def matched_faces(boxes, faces):
+    """Match a detection to at most one annotation in crowded images."""
+    pairs = []
+    for i, box in enumerate(boxes):
+        for j, face in enumerate(faces):
+            x, y, w, h = face["box"]
+            iou = overlap(box, (x, y, x + w, y + h))
+            if iou >= 0.30:
+                pairs.append((iou, i, j))
+    used_boxes, detected_faces = set(), set()
+    for _, i, j in sorted(pairs, reverse=True):
+        if i not in used_boxes and j not in detected_faces:
+            used_boxes.add(i)
+            detected_faces.add(j)
+    return detected_faces
+
+
+def score_real_stills(data, ego_path, dsfd_path):
+    root = data / "faces-v0"
+    ego, dsfd = still_predictions(ego_path), still_predictions(dsfd_path)
+    video_sources = {clip["source"] for dataset in data.iterdir() if (dataset / "manifest.json").is_file()
+                     for clip in json.loads((dataset / "manifest.json").read_text()).get("videos", [])}
+    categories = {name: defaultdict(Counter) for name in ("partial", "heavy", "edge")}
+    spill = defaultdict(Counter)
+    image_count = 0
+    for image in json.loads((root / "manifest.json").read_text())["images"]:
+        if image["split"] != "real_occluded" or image["source"] in video_sources:
+            continue
+        image_count += 1
+        key = Path(image["file"]).name
+        shape = image["height"], image["width"]
+        faces = [f for f in image["faces"] if not f["invalid"]]
+        any_face = np.zeros(shape, dtype=bool)
+        targets = []
+        for i, face in enumerate(faces):
+            region = visible_mask_frame(face["box"], [], shape[1], shape[0])
+            any_face |= region
+            if face["wider_occlusion"] in (1, 2) and region.any():
+                category = "partial" if face["wider_occlusion"] == 1 else "heavy"
+                x, y, w, h = face["box"]
+                edge = x <= 0 or y <= 0 or x + w >= shape[1] or y + h >= shape[0]
+                targets.append((i, category, edge, region))
+        normal = select_boxes(ego[key], EGO_DEFAULT, EGO_DEFAULT)
+        low = select_boxes(ego[key], EGO_DEFAULT, EGO_LOW_THRESHOLD)
+        dsfd_low = [b[:4] for b in dsfd[key] if b[4] > 0.25]
+        regions = [b[:4] for b in dsfd[key] if b[4] > DSFD_THRESHOLD]
+        roi = select_boxes(ego[key], EGO_DEFAULT, EGO_LOW_THRESHOLD, regions)
+        for method, boxes, mask in (
+            ("default ellipse", normal, egoblur_mask(shape, normal)),
+            ("global 0.25 ellipse", low, egoblur_mask(shape, low)),
+            ("DSFD ROI ellipse", roi, egoblur_mask(shape, roi)),
+            ("DSFD 0.30 ellipse", regions, egoblur_mask(shape, regions)),
+            ("DSFD 0.25 ellipse", dsfd_low, egoblur_mask(shape, dsfd_low)),
+            ("DSFD ROI padded box", roi, box_mask(shape, roi, 0.10)),
+        ):
+            score_spill(spill[method], mask, any_face)
+            hits = matched_faces(boxes, faces)
+            for i, category, edge, region in targets:
+                score_face(categories[category][method], i in hits, region, mask)
+                if edge:
+                    score_face(categories["edge"][method], i in hits, region, mask)
+    return {"images": image_count, **categories, "spill": spill}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=Path("data"))
+    parser.add_argument("--detections", type=Path, default=Path("benchmarks/egoblur-gen2"))
+    parser.add_argument("--real-stills", nargs=2, type=Path, metavar=("EGO_JSONL", "DSFD_JSONL"))
+    parser.add_argument("datasets", nargs="*", default=["slit-v0", "speed-v0"])
+    args = parser.parse_args()
+    result = {dataset: score_dataset(args.data / dataset, args.detections / dataset / "detections")
+              for dataset in args.datasets}
+    if args.real_stills:
+        result["real_occluded"] = score_real_stills(args.data, *args.real_stills)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

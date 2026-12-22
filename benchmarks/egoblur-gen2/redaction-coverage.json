@@ -1,0 +1,591 @@
+{
+  "faces-v0": {
+    "default ellipse": {
+      "targets": 1813,
+      "box_hits": 1249,
+      "fully_masked": 0,
+      "zero_coverage": 561,
+      "visible_pixels": 27799518,
+      "exposed_pixels": 10150454,
+      "outside_face_pixels": 1940218,
+      "frame_pixels": 417715200
+    },
+    "3-frame bridge ellipse": {
+      "targets": 1813,
+      "box_hits": 1256,
+      "fully_masked": 0,
+      "zero_coverage": 549,
+      "visible_pixels": 27799518,
+      "exposed_pixels": 10107004,
+      "outside_face_pixels": 2171858,
+      "frame_pixels": 417715200
+    },
+    "3-frame bridge box": {
+      "targets": 1813,
+      "box_hits": 1256,
+      "fully_masked": 42,
+      "zero_coverage": 549,
+      "visible_pixels": 27799518,
+      "exposed_pixels": 5879872,
+      "outside_face_pixels": 4003106,
+      "frame_pixels": 417715200
+    },
+    "3-frame bridge padded box": {
+      "targets": 1813,
+      "box_hits": 1256,
+      "fully_masked": 994,
+      "zero_coverage": 525,
+      "visible_pixels": 27799518,
+      "exposed_pixels": 3615087,
+      "outside_face_pixels": 18834565,
+      "frame_pixels": 417715200
+    },
+    "15-frame bridge padded box": {
+      "targets": 1813,
+      "box_hits": 1343,
+      "fully_masked": 1032,
+      "zero_coverage": 450,
+      "visible_pixels": 27799518,
+      "exposed_pixels": 3100774,
+      "outside_face_pixels": 20651777,
+      "frame_pixels": 417715200
+    },
+    "3-frame hold padded box": {
+      "targets": 1813,
+      "box_hits": 1409,
+      "fully_masked": 1109,
+      "zero_coverage": 376,
+      "visible_pixels": 27799518,
+      "exposed_pixels": 2542992,
+      "outside_face_pixels": 21459426,
+      "frame_pixels": 417715200
+    },
+    "global 0.25 padded box": {
+      "targets": 1813,
+      "box_hits": 1379,
+      "fully_masked": 1049,
+      "zero_coverage": 394,
+      "visible_pixels": 27799518,
+      "exposed_pixels": 2371767,
+      "outside_face_pixels": 26526996,
+      "frame_pixels": 417715200
+    },
+    "oracle proposal padded box": {
+      "targets": 1813,
+      "box_hits": 1445,
+      "fully_masked": 1078,
+      "zero_coverage": 368,
+      "visible_pixels": 27799518,
+      "exposed_pixels": 1951566,
+      "outside_face_pixels": 13227468,
+      "frame_pixels": 417715200
+    }
+  },
+  "peek4-v0": {
+    "default ellipse": {
+      "targets": 824,
+      "box_hits": 273,
+      "fully_masked": 0,
+      "zero_coverage": 551,
+      "visible_pixels": 5801490,
+      "exposed_pixels": 2841434,
+      "outside_face_pixels": 1843529,
+      "frame_pixels": 189849600
+    },
+    "3-frame bridge ellipse": {
+      "targets": 824,
+      "box_hits": 279,
+      "fully_masked": 0,
+      "zero_coverage": 545,
+      "visible_pixels": 5801490,
+      "exposed_pixels": 2812920,
+      "outside_face_pixels": 1885704,
+      "frame_pixels": 189849600
+    },
+    "3-frame bridge box": {
+      "targets": 824,
+      "box_hits": 279,
+      "fully_masked": 8,
+      "zero_coverage": 545,
+      "visible_pixels": 5801490,
+      "exposed_pixels": 2231916,
+      "outside_face_pixels": 2822047,
+      "frame_pixels": 189849600
+    },
+    "3-frame bridge padded box": {
+      "targets": 824,
+      "box_hits": 279,
+      "fully_masked": 216,
+      "zero_coverage": 528,
+      "visible_pixels": 5801490,
+      "exposed_pixels": 1881984,
+      "outside_face_pixels": 6331058,
+      "frame_pixels": 189849600
+    },
+    "15-frame bridge padded box": {
+      "targets": 824,
+      "box_hits": 279,
+      "fully_masked": 216,
+      "zero_coverage": 521,
+      "visible_pixels": 5801490,
+      "exposed_pixels": 1880105,
+      "outside_face_pixels": 6479479,
+      "frame_pixels": 189849600
+    },
+    "3-frame hold padded box": {
+      "targets": 824,
+      "box_hits": 377,
+      "fully_masked": 277,
+      "zero_coverage": 421,
+      "visible_pixels": 5801490,
+      "exposed_pixels": 1312892,
+      "outside_face_pixels": 8869020,
+      "frame_pixels": 189849600
+    },
+    "global 0.25 padded box": {
+      "targets": 824,
+      "box_hits": 323,
+      "fully_masked": 250,
+      "zero_coverage": 470,
+      "visible_pixels": 5801490,
+      "exposed_pixels": 1484721,
+      "outside_face_pixels": 8431676,
+      "frame_pixels": 189849600
+    },
+    "oracle proposal padded box": {
+      "targets": 824,
+      "box_hits": 383,
+      "fully_masked": 256,
+      "zero_coverage": 441,
+      "visible_pixels": 5801490,
+      "exposed_pixels": 1292374,
+      "outside_face_pixels": 5896950,
+      "frame_pixels": 189849600
+    }
+  },
+  "minor-v0": {
+    "default ellipse": {
+      "targets": 2160,
+      "box_hits": 2158,
+      "fully_masked": 0,
+      "zero_coverage": 2,
+      "visible_pixels": 51572373,
+      "exposed_pixels": 14276665,
+      "outside_face_pixels": 4818420,
+      "frame_pixels": 497664000
+    },
+    "3-frame bridge ellipse": {
+      "targets": 2160,
+      "box_hits": 2160,
+      "fully_masked": 0,
+      "zero_coverage": 0,
+      "visible_pixels": 51572373,
+      "exposed_pixels": 14266644,
+      "outside_face_pixels": 4912691,
+      "frame_pixels": 497664000
+    },
+    "3-frame bridge box": {
+      "targets": 2160,
+      "box_hits": 2160,
+      "fully_masked": 7,
+      "zero_coverage": 0,
+      "visible_pixels": 51572373,
+      "exposed_pixels": 5482098,
+      "outside_face_pixels": 8558431,
+      "frame_pixels": 497664000
+    },
+    "3-frame bridge padded box": {
+      "targets": 2160,
+      "box_hits": 2160,
+      "fully_masked": 1578,
+      "zero_coverage": 0,
+      "visible_pixels": 51572373,
+      "exposed_pixels": 406006,
+      "outside_face_pixels": 32344137,
+      "frame_pixels": 497664000
+    },
+    "15-frame bridge padded box": {
+      "targets": 2160,
+      "box_hits": 2160,
+      "fully_masked": 1578,
+      "zero_coverage": 0,
+      "visible_pixels": 51572373,
+      "exposed_pixels": 406006,
+      "outside_face_pixels": 32445695,
+      "frame_pixels": 497664000
+    },
+    "3-frame hold padded box": {
+      "targets": 2160,
+      "box_hits": 2160,
+      "fully_masked": 1578,
+      "zero_coverage": 0,
+      "visible_pixels": 51572373,
+      "exposed_pixels": 406006,
+      "outside_face_pixels": 32426083,
+      "frame_pixels": 497664000
+    },
+    "global 0.25 padded box": {
+      "targets": 2160,
+      "box_hits": 2160,
+      "fully_masked": 1579,
+      "zero_coverage": 0,
+      "visible_pixels": 51572373,
+      "exposed_pixels": 406286,
+      "outside_face_pixels": 33764025,
+      "frame_pixels": 497664000
+    },
+    "oracle proposal padded box": {
+      "targets": 2160,
+      "box_hits": 2160,
+      "fully_masked": 1584,
+      "zero_coverage": 0,
+      "visible_pixels": 51572373,
+      "exposed_pixels": 403602,
+      "outside_face_pixels": 23777674,
+      "frame_pixels": 497664000
+    }
+  },
+  "slit-v0": {
+    "default ellipse": {
+      "targets": 618,
+      "box_hits": 128,
+      "fully_masked": 5,
+      "zero_coverage": 490,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 2033385,
+      "outside_face_pixels": 1388093,
+      "frame_pixels": 142387200
+    },
+    "3-frame bridge ellipse": {
+      "targets": 618,
+      "box_hits": 131,
+      "fully_masked": 5,
+      "zero_coverage": 487,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 2013780,
+      "outside_face_pixels": 1445433,
+      "frame_pixels": 142387200
+    },
+    "3-frame bridge box": {
+      "targets": 618,
+      "box_hits": 131,
+      "fully_masked": 5,
+      "zero_coverage": 487,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 1907193,
+      "outside_face_pixels": 1968890,
+      "frame_pixels": 142387200
+    },
+    "3-frame bridge padded box": {
+      "targets": 618,
+      "box_hits": 131,
+      "fully_masked": 58,
+      "zero_coverage": 487,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 1828624,
+      "outside_face_pixels": 3262160,
+      "frame_pixels": 142387200
+    },
+    "15-frame bridge padded box": {
+      "targets": 618,
+      "box_hits": 141,
+      "fully_masked": 65,
+      "zero_coverage": 477,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 1771553,
+      "outside_face_pixels": 3619679,
+      "frame_pixels": 142387200
+    },
+    "3-frame hold padded box": {
+      "targets": 618,
+      "box_hits": 226,
+      "fully_masked": 109,
+      "zero_coverage": 392,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 1297622,
+      "outside_face_pixels": 5817623,
+      "frame_pixels": 142387200
+    },
+    "global 0.25 padded box": {
+      "targets": 618,
+      "box_hits": 207,
+      "fully_masked": 90,
+      "zero_coverage": 419,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 1446798,
+      "outside_face_pixels": 7134665,
+      "frame_pixels": 142387200
+    },
+    "oracle proposal padded box": {
+      "targets": 618,
+      "box_hits": 267,
+      "fully_masked": 116,
+      "zero_coverage": 370,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 1170031,
+      "outside_face_pixels": 7006675,
+      "frame_pixels": 142387200
+    }
+  },
+  "speed-v0": {
+    "default ellipse": {
+      "targets": 10,
+      "box_hits": 4,
+      "fully_masked": 0,
+      "zero_coverage": 6,
+      "visible_pixels": 343440,
+      "exposed_pixels": 244134,
+      "outside_face_pixels": 663,
+      "frame_pixels": 2304000
+    },
+    "3-frame bridge ellipse": {
+      "targets": 10,
+      "box_hits": 4,
+      "fully_masked": 0,
+      "zero_coverage": 6,
+      "visible_pixels": 343440,
+      "exposed_pixels": 244134,
+      "outside_face_pixels": 663,
+      "frame_pixels": 2304000
+    },
+    "3-frame bridge box": {
+      "targets": 10,
+      "box_hits": 4,
+      "fully_masked": 0,
+      "zero_coverage": 6,
+      "visible_pixels": 343440,
+      "exposed_pixels": 218510,
+      "outside_face_pixels": 2608,
+      "frame_pixels": 2304000
+    },
+    "3-frame bridge padded box": {
+      "targets": 10,
+      "box_hits": 4,
+      "fully_masked": 4,
+      "zero_coverage": 6,
+      "visible_pixels": 343440,
+      "exposed_pixels": 206064,
+      "outside_face_pixels": 46889,
+      "frame_pixels": 2304000
+    },
+    "15-frame bridge padded box": {
+      "targets": 10,
+      "box_hits": 4,
+      "fully_masked": 4,
+      "zero_coverage": 6,
+      "visible_pixels": 343440,
+      "exposed_pixels": 206064,
+      "outside_face_pixels": 46889,
+      "frame_pixels": 2304000
+    },
+    "3-frame hold padded box": {
+      "targets": 10,
+      "box_hits": 7,
+      "fully_masked": 7,
+      "zero_coverage": 3,
+      "visible_pixels": 343440,
+      "exposed_pixels": 103032,
+      "outside_face_pixels": 87857,
+      "frame_pixels": 2304000
+    },
+    "global 0.25 padded box": {
+      "targets": 10,
+      "box_hits": 4,
+      "fully_masked": 4,
+      "zero_coverage": 6,
+      "visible_pixels": 343440,
+      "exposed_pixels": 206064,
+      "outside_face_pixels": 49433,
+      "frame_pixels": 2304000
+    },
+    "oracle proposal padded box": {
+      "targets": 10,
+      "box_hits": 5,
+      "fully_masked": 5,
+      "zero_coverage": 5,
+      "visible_pixels": 343440,
+      "exposed_pixels": 171720,
+      "outside_face_pixels": 119185,
+      "frame_pixels": 2304000
+    }
+  },
+  "real_occluded": {
+    "images": 120,
+    "partial": {
+      "default ellipse": {
+        "targets": 315,
+        "box_hits": 139,
+        "fully_masked": 0,
+        "zero_coverage": 159,
+        "visible_pixels": 2011736,
+        "exposed_pixels": 832363
+      },
+      "global 0.25 ellipse": {
+        "targets": 315,
+        "box_hits": 173,
+        "fully_masked": 0,
+        "zero_coverage": 123,
+        "visible_pixels": 2011736,
+        "exposed_pixels": 787497
+      },
+      "DSFD ROI ellipse": {
+        "targets": 315,
+        "box_hits": 172,
+        "fully_masked": 0,
+        "zero_coverage": 124,
+        "visible_pixels": 2011736,
+        "exposed_pixels": 790367
+      },
+      "DSFD 0.30 ellipse": {
+        "targets": 315,
+        "box_hits": 256,
+        "fully_masked": 0,
+        "zero_coverage": 47,
+        "visible_pixels": 2011736,
+        "exposed_pixels": 670056
+      },
+      "DSFD 0.25 ellipse": {
+        "targets": 315,
+        "box_hits": 259,
+        "fully_masked": 0,
+        "zero_coverage": 45,
+        "visible_pixels": 2011736,
+        "exposed_pixels": 666271
+      },
+      "DSFD ROI padded box": {
+        "targets": 315,
+        "box_hits": 172,
+        "fully_masked": 114,
+        "zero_coverage": 114,
+        "visible_pixels": 2011736,
+        "exposed_pixels": 303290
+      }
+    },
+    "heavy": {
+      "default ellipse": {
+        "targets": 501,
+        "box_hits": 116,
+        "fully_masked": 0,
+        "zero_coverage": 312,
+        "visible_pixels": 2396102,
+        "exposed_pixels": 1291204
+      },
+      "global 0.25 ellipse": {
+        "targets": 501,
+        "box_hits": 176,
+        "fully_masked": 1,
+        "zero_coverage": 245,
+        "visible_pixels": 2396102,
+        "exposed_pixels": 1117469
+      },
+      "DSFD ROI ellipse": {
+        "targets": 501,
+        "box_hits": 173,
+        "fully_masked": 1,
+        "zero_coverage": 249,
+        "visible_pixels": 2396102,
+        "exposed_pixels": 1135012
+      },
+      "DSFD 0.30 ellipse": {
+        "targets": 501,
+        "box_hits": 343,
+        "fully_masked": 1,
+        "zero_coverage": 108,
+        "visible_pixels": 2396102,
+        "exposed_pixels": 895919
+      },
+      "DSFD 0.25 ellipse": {
+        "targets": 501,
+        "box_hits": 355,
+        "fully_masked": 1,
+        "zero_coverage": 98,
+        "visible_pixels": 2396102,
+        "exposed_pixels": 874214
+      },
+      "DSFD ROI padded box": {
+        "targets": 501,
+        "box_hits": 173,
+        "fully_masked": 106,
+        "zero_coverage": 220,
+        "visible_pixels": 2396102,
+        "exposed_pixels": 696475
+      }
+    },
+    "edge": {
+      "default ellipse": {
+        "targets": 36,
+        "box_hits": 9,
+        "fully_masked": 0,
+        "zero_coverage": 25,
+        "visible_pixels": 102770,
+        "exposed_pixels": 65455
+      },
+      "global 0.25 ellipse": {
+        "targets": 36,
+        "box_hits": 10,
+        "fully_masked": 0,
+        "zero_coverage": 24,
+        "visible_pixels": 102770,
+        "exposed_pixels": 62585
+      },
+      "DSFD ROI ellipse": {
+        "targets": 36,
+        "box_hits": 9,
+        "fully_masked": 0,
+        "zero_coverage": 25,
+        "visible_pixels": 102770,
+        "exposed_pixels": 65455
+      },
+      "DSFD 0.30 ellipse": {
+        "targets": 36,
+        "box_hits": 19,
+        "fully_masked": 0,
+        "zero_coverage": 14,
+        "visible_pixels": 102770,
+        "exposed_pixels": 44710
+      },
+      "DSFD 0.25 ellipse": {
+        "targets": 36,
+        "box_hits": 21,
+        "fully_masked": 0,
+        "zero_coverage": 12,
+        "visible_pixels": 102770,
+        "exposed_pixels": 41365
+      },
+      "DSFD ROI padded box": {
+        "targets": 36,
+        "box_hits": 9,
+        "fully_masked": 9,
+        "zero_coverage": 25,
+        "visible_pixels": 102770,
+        "exposed_pixels": 51792
+      }
+    },
+    "spill": {
+      "default ellipse": {
+        "outside_face_pixels": 154280,
+        "frame_pixels": 104015872
+      },
+      "global 0.25 ellipse": {
+        "outside_face_pixels": 226646,
+        "frame_pixels": 104015872
+      },
+      "DSFD ROI ellipse": {
+        "outside_face_pixels": 197397,
+        "frame_pixels": 104015872
+      },
+      "DSFD 0.30 ellipse": {
+        "outside_face_pixels": 701075,
+        "frame_pixels": 104015872
+      },
+      "DSFD 0.25 ellipse": {
+        "outside_face_pixels": 714322,
+        "frame_pixels": 104015872
+      },
+      "DSFD ROI padded box": {
+        "outside_face_pixels": 2214851,
+        "frame_pixels": 104015872
+      }
+    }
+  }
+}

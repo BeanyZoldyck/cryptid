@@ -96,6 +96,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--datasets", type=Path, nargs="*", default=[])
     parser.add_argument("--negatives", type=Path)
+    parser.add_argument("--images", type=Path, help="directory of annotated holdout JPEGs")
     parser.add_argument("--stride", type=int, default=3)
     parser.add_argument("--floor", type=float, default=0.05)
     args = parser.parse_args()
@@ -109,6 +110,14 @@ def main():
                 out.write(json.dumps({"negative": path.name, "boxes": predict(frame)}) + "\n")
             out.flush()
             print("Negative stills done", flush=True)
+        if args.images:
+            for path in sorted(args.images.glob("*.jpg")):
+                frame = cv2.imread(str(path))
+                if frame is None:
+                    raise ValueError(f"Could not read {path}")
+                out.write(json.dumps({"image": path.name, "boxes": predict(frame)}) + "\n")
+            out.flush()
+            print("Holdout stills done", flush=True)
         for data in args.datasets:
             manifest = json.loads((data / "manifest.json").read_text())
             for clip in manifest["videos"]:
