@@ -66,6 +66,10 @@ def dsfd(args):
     detect.load_state_dict_from_url = load_local
     model = build_detector("DSFDDetector", confidence_threshold=args.floor,
                            nms_iou_threshold=0.4, max_resolution=1200, clip_boxes=True)
+    if args.tiled:
+        from cryptid.tiles import tiled_detections
+
+        return lambda frame: tiled_detections(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), model.batched_detect)
     return lambda frame: model.detect(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)).tolist()
 
 
@@ -131,11 +135,20 @@ def main():
     parser.add_argument("--negatives", type=Path)
     parser.add_argument("--images", type=Path, help="directory of annotated holdout JPEGs")
     parser.add_argument("--include-slit", action="store_true", help="include moving-slit stress clips")
+    parser.add_argument("--tiled", action="store_true", help="DSFD over two scales of overlapping crops")
+    parser.add_argument("--frames", type=Path,
+                        help="only run source indices named in a dataset → clip → frame list JSON")
+    parser.add_argument("--frame-context", type=int, default=0, help="also run this many neighbors on either side")
     parser.add_argument("--stride", type=int, default=3)
     parser.add_argument("--floor", type=float, default=0.05)
     args = parser.parse_args()
     if args.stride < 1 or not torch.cuda.is_available():
         parser.error("positive stride and CUDA are required")
+    if args.tiled and args.model != "dsfd":
+        parser.error("--tiled requires DSFD")
+    if args.frame_context < 0:
+        parser.error("--frame-context must be nonnegative")
+    selected = json.loads(args.frames.read_text()) if args.frames else None
     predict = {"cafac": cafac, "dsfd": dsfd, "egoblur": egoblur, "head": head, "pose": pose}[args.model](args)
     with args.out.open("w") as out, torch.no_grad():
         if args.negatives:
@@ -157,14 +170,24 @@ def main():
             for clip in manifest["videos"]:
                 if clip["kind"] == "slit" and not args.include_slit:
                     continue
+                name = Path(clip["file"]).stem
+                indices = set(selected.get(data.name, {}).get(name, ())) if selected is not None else None
+                if indices is not None and not indices:
+                    continue
+                if indices is not None:
+                    if not all(type(i) is int and 0 <= i < clip["frames"] for i in indices):
+                        raise ValueError(f"Invalid selected frame in {data.name}/{name}")
+                    indices = {i for center in indices
+                               for i in range(max(0, center - args.frame_context),
+                                              min(clip["frames"], center + args.frame_context + 1))}
                 cap = cv2.VideoCapture(str(data / clip["file"]))
                 try:
                     for i in range(clip["frames"]):
                         ok, frame = cap.read()
                         if not ok:
                             raise ValueError(f"Could not read frame {i}: {clip['file']}")
-                        if i % args.stride == 0:
-                            out.write(json.dumps({"dataset": data.name, "clip": Path(clip["file"]).stem,
+                        if i % args.stride == 0 and (indices is None or i in indices):
+                            out.write(json.dumps({"dataset": data.name, "clip": name,
                                                   "frame": i, "boxes": predict(frame)}) + "\n")
                 finally:
                     cap.release()

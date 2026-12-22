@@ -78,3 +78,6 @@ classification, and the existing review gate.
    and `--extend-boundaries` with the `--dsfd`, `--heads` and `--pose`
    inputs. Use `--detections data` for the OTB holdout. The
    [raw counts](boundary-extrapolation.json) include both boundary variants.
+
+The [tiled-detector follow-up](tiled-detector.md) tests new detections
+on the 172 stress frames still uncovered for lack of target anchors.

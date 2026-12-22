@@ -13,6 +13,7 @@ from cryptid.geometry import visible_mask_frame
 from cryptid.pose import add_pose_masks
 from cryptid.registration import extend_boundaries, register_masks, registration_miss_reason, shot_coordinates
 from cryptid.temporal import overlap, pad_boxes, select_boxes
+from cryptid.tiles import add_tiled_anchors, confirmed_tile_anchors
 from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 from render_occlusion_recovery import DSFD_THRESHOLD, EGO_LOW_THRESHOLD
 
@@ -52,8 +53,32 @@ def score_spill(stats, mask, any_face):
     })
 
 
+def _union_boxes(first, second):
+    return [list(dict.fromkeys([*map(tuple, old), *map(tuple, new)]))
+            for old, new in zip(first, second, strict=True)]
+
+
+def tiled_variants(images, anchors, baseline, coordinates, proposals, shape):
+    added = add_tiled_anchors(anchors, proposals)
+    extra = [new[len(old):] for old, new in zip(anchors, added, strict=True)]
+    if any(extra):
+        direct = _union_boxes(baseline, track_masks(images, extra, max_gap=0))
+        propagated = _union_boxes(baseline, track_masks(images, added))
+        propagated = register_masks(images, added, propagated, shape, coordinates=coordinates)
+        propagated = extend_boundaries(images, added, propagated, shape)
+        stable = confirmed_tile_anchors(extra, anchors)
+        limited = _union_boxes(baseline, track_masks(images, stable, max_gap=3)) if any(stable) else baseline
+    else:
+        direct = propagated = limited = baseline
+    return {
+        "boundary extension plus direct tiles": direct,
+        "tiles with propagation rerun": propagated,
+        "confirmed tiles with 3-frame flow": limited,
+    }
+
+
 def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, poses=None, clips=None,
-                  registration=False, boundaries=False):
+                  registration=False, boundaries=False, tiles=None, missing_plan=None):
     stats = defaultdict(Counter)
     manifest = json.loads((data / "manifest.json").read_text())
     for clip in manifest["videos"]:
@@ -112,6 +137,11 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
                                     and matches(b, face) for face in frame["faces"]
                                 )] for frame, frame_boxes in zip(annotations, anchors, strict=True)
                             ]
+                            if tiles is not None:
+                                candidates.update(tiled_variants(
+                                    images, anchors, candidates["registration plus boundary extension"],
+                                    coordinates, tiles.get((data.name, name), {}), shape,
+                                ))
         for index, (annotation, raw, clean, filled, long_filled, extended, lowered) in enumerate(zip(
             annotations, detection["frames"], default, bridge, long_bridge, holds, low, strict=True
         )):
@@ -145,6 +175,8 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
             whole_head_mask = None
             pose_mask = None
             registration_mask = None
+            boundary_mask = None
+            missing_anchor_miss = False
             for method, by_frame in candidates.items():
                 boxes = by_frame[index]
                 mask = box_mask(shape, boxes, 0)
@@ -180,6 +212,19 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
                     score_face(subset, any(matches(box, target) for box in boxes), visible, mask)
                     score_spill(subset, mask, any_face)
                     subset["baseline_outside_face_pixels"] += int(np.count_nonzero(registration_mask & ~any_face))
+                    missing_anchor_miss = reason == "missing target anchor" and covered == 0
+                    if missing_anchor_miss and missing_plan is not None:
+                        missing_plan.setdefault(data.name, {}).setdefault(name, []).append(index)
+                if method == "registration plus boundary extension":
+                    boundary_mask = mask
+                if missing_anchor_miss and method in (
+                    "boundary extension plus direct tiles", "tiles with propagation rerun",
+                    "confirmed tiles with 3-frame flow",
+                ):
+                    subset = stats[f"{method} on missing-anchor misses"]
+                    score_face(subset, any(matches(box, target) for box in boxes), visible, mask)
+                    score_spill(subset, mask, any_face)
+                    subset["baseline_outside_face_pixels"] += int(np.count_nonzero(boundary_mask & ~any_face))
     return stats
 
 
@@ -274,6 +319,9 @@ def main():
                         help="compare pose-assisted masks with two-sided background registration")
     parser.add_argument("--extend-boundaries", action="store_true",
                         help="test three-frame one-sided extrapolation and audit registration misses")
+    parser.add_argument("--tiles", type=Path, help="compare tiled detections with and without propagation")
+    parser.add_argument("--missing-anchor-frames", type=Path,
+                        help="save the indices of remaining zero-coverage missing-anchor cases")
     parser.add_argument("--clips", nargs="+", help="score only the given source stems")
     parser.add_argument("datasets", nargs="*", default=["slit-v0", "speed-v0"])
     args = parser.parse_args()
@@ -283,13 +331,22 @@ def main():
         parser.error("--register-background requires --pose for the comparison")
     if args.extend_boundaries and not args.register_background:
         parser.error("--extend-boundaries requires --register-background for the comparison")
+    if (args.tiles or args.missing_anchor_frames) and not args.extend_boundaries:
+        parser.error("--tiles and --missing-anchor-frames require --extend-boundaries")
     dsfd, heads = video_predictions(args.dsfd), video_predictions(args.heads)
     poses = video_predictions(args.pose) if args.pose else None
+    tiles = video_predictions(args.tiles) if args.tiles else None
+    missing_plan = {} if args.missing_anchor_frames else None
     result = {dataset: score_dataset(args.data / dataset, args.detections / dataset / "detections",
                                      tracking=args.tracking or bool(dsfd or heads), dsfd=dsfd,
                                      heads=heads, poses=poses, clips=args.clips,
-                                     registration=args.register_background, boundaries=args.extend_boundaries)
+                                     registration=args.register_background, boundaries=args.extend_boundaries,
+                                     tiles=tiles, missing_plan=missing_plan)
               for dataset in args.datasets}
+    if args.missing_anchor_frames:
+        with args.missing_anchor_frames.open("x") as file:
+            json.dump(missing_plan, file, indent=2)
+            file.write("\n")
     if args.real_stills:
         result["real_occluded"] = score_real_stills(args.data, *args.real_stills)
     print(json.dumps(result, indent=2))
