@@ -109,6 +109,16 @@
       "exposed_pixels": 198343,
       "outside_face_pixels": 14687847,
       "frame_pixels": 187545600
+    },
+    "flow plus whole-head envelopes": {
+      "targets": 814,
+      "box_hits": 738,
+      "fully_masked": 722,
+      "zero_coverage": 21,
+      "visible_pixels": 11324129,
+      "exposed_pixels": 91322,
+      "outside_face_pixels": 38241200,
+      "frame_pixels": 187545600
     }
   },
   "slit-v0": {
@@ -221,6 +231,16 @@
       "exposed_pixels": 1083206,
       "outside_face_pixels": 15477185,
       "frame_pixels": 142387200
+    },
+    "flow plus whole-head envelopes": {
+      "targets": 618,
+      "box_hits": 330,
+      "fully_masked": 235,
+      "zero_coverage": 283,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 1079097,
+      "outside_face_pixels": 17443951,
+      "frame_pixels": 142387200
     }
   },
   "speed-v0": {
@@ -332,6 +352,16 @@
       "visible_pixels": 343440,
       "exposed_pixels": 68688,
       "outside_face_pixels": 229406,
+      "frame_pixels": 2304000
+    },
+    "flow plus whole-head envelopes": {
+      "targets": 10,
+      "box_hits": 8,
+      "fully_masked": 8,
+      "zero_coverage": 2,
+      "visible_pixels": 343440,
+      "exposed_pixels": 68688,
+      "outside_face_pixels": 438795,
       "frame_pixels": 2304000
     }
   }

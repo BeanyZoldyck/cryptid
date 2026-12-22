@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 from contextlib import contextmanager
 from itertools import islice
 from pathlib import Path
@@ -11,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 import cv2
 
-from cryptid.tracking import detection_anchors, track_masks
+from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 
 
 @contextmanager
@@ -84,9 +85,12 @@ def clip_proposals(source, predictions):
     return secondary
 
 
-def propose(source, detections, output, dsfd=None, heads=None):
+def propose(source, detections, output, dsfd=None, heads=None, *, whole_head=False):
     saved = json.loads(detections.read_text())
-    anchors = detection_anchors(saved, clip_proposals(source, dsfd), clip_proposals(source, heads))
+    head_boxes = clip_proposals(source, heads)
+    if whole_head and not head_boxes:
+        raise ValueError("--whole-head requires head predictions for this source")
+    anchors = detection_anchors(saved, clip_proposals(source, dsfd), head_boxes)
     with video(source) as capture:
         fps = capture.get(cv2.CAP_PROP_FPS)
         width = round(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
@@ -95,6 +99,10 @@ def propose(source, detections, output, dsfd=None, heads=None):
         if not anchors or (count > 0 and len(anchors) != count) or not math.isfinite(fps) or fps <= 0:
             raise ValueError("Expected an anchor record for every source frame and a positive frame rate")
         entries = list(suggest_frames(capture, anchors, (height, width, 3)))
+    if whole_head:
+        masks = add_whole_head_masks([entry["boxes"] for entry in entries], head_boxes, (height, width))
+        for entry, boxes in zip(entries, masks, strict=True):
+            entry["boxes"] = boxes
     review = {"version": 1, "width": width, "height": height, "fps": fps, "frames": entries}
     with output.open("x") as file:
         json.dump(review, file, indent=2)
@@ -103,7 +111,7 @@ def propose(source, detections, output, dsfd=None, heads=None):
 
 
 def validate_review(review):
-    if review.get("version") != 1:
+    if type(review.get("version")) is not int or review["version"] != 1:
         raise ValueError("Expected version 1 review")
     width, height, fps = review["width"], review["height"], review["fps"]
     if any(type(size) is not int or size <= 0 or size % 2 for size in (width, height)):
@@ -116,6 +124,9 @@ def validate_review(review):
     for i, entry in enumerate(entries):
         if entry.get("reviewed") is not True:
             raise ValueError(f"Frame {i} is not reviewed; export blocked")
+        digest = entry.get("sha256")
+        if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+            raise ValueError(f"Frame {i} has an invalid source fingerprint")
         if not isinstance(entry["boxes"], list):
             raise ValueError(f"Frame {i} has invalid boxes")
         for box in entry["boxes"]:
@@ -192,6 +203,8 @@ def main():
     suggest.add_argument("output", type=Path)
     suggest.add_argument("--dsfd", type=Path, help="optional DSFD JSONL proposals keyed by source stem")
     suggest.add_argument("--heads", type=Path, help="optional head JSONL proposals keyed by source stem")
+    suggest.add_argument("--whole-head", action="store_true",
+                         help="retain padded head boxes even when a tight face mask exists")
     release = commands.add_parser("render", help="export opaque masks from a completed review")
     release.add_argument("source", type=Path)
     release.add_argument("review", type=Path)
@@ -204,7 +217,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "propose":
-            propose(args.source, args.detections, args.output, args.dsfd, args.heads)
+            propose(args.source, args.detections, args.output, args.dsfd, args.heads, whole_head=args.whole_head)
         elif args.command == "render":
             render(args.source, args.review, args.output)
         else:

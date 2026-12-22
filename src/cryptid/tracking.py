@@ -82,6 +82,27 @@ def _propagate(images, anchors, shot_breaks, limit, output):
                 tracks.append((box, points, 0))
 
 
+def _padded_rectangle(box, margin, shape):
+    left, top, right, bottom = box
+    height, width = shape
+    dx, dy = (right - left) * margin, (bottom - top) * margin
+    return (
+        max(0, int(np.floor(left - dx))), max(0, int(np.floor(top - dy))),
+        min(width, int(np.ceil(right + dx))), min(height, int(np.ceil(bottom + dy))),
+    )
+
+
+def add_whole_head_masks(masks, heads, shape):
+    """Add a conservative envelope around direct head detections."""
+    result = [list(boxes) for boxes in masks]
+    for index, proposals in heads.items():
+        for box in select_boxes(proposals, 0.35, 0.35):
+            rect = _padded_rectangle(box, 0.12, shape)
+            if rect[0] < rect[2] and rect[1] < rect[3] and rect not in result[index]:
+                result[index].append(rect)
+    return result
+
+
 def track_masks(frames, anchors, *, max_gap=15):
     """Return XYXY mask proposals from anchors and bounded bidirectional flow.
 
@@ -100,15 +121,10 @@ def track_masks(frames, anchors, *, max_gap=15):
     _propagate(images, anchors, [True, *cuts], max_gap, output)
     _propagate(images[::-1], anchors[::-1], [True, *cuts[::-1]], max_gap, output[::-1])
     regions = []
-    height, width = images[0].shape
     for proposals in output:
         rectangles = []
-        for (left, top, right, bottom), margin in proposals:
-            dx, dy = (right - left) * margin, (bottom - top) * margin
-            rectangle = (
-                max(0, int(np.floor(left - dx))), max(0, int(np.floor(top - dy))),
-                min(width, int(np.ceil(right + dx))), min(height, int(np.ceil(bottom + dy))),
-            )
+        for box, margin in proposals:
+            rectangle = _padded_rectangle(box, margin, images[0].shape)
             if rectangle[0] < rectangle[2] and rectangle[1] < rectangle[3]:
                 rectangles.append(rectangle)
         regions.append(list(dict.fromkeys(rectangles)))

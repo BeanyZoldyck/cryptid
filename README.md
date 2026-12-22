@@ -7,6 +7,8 @@ face is visible, that part must still be removed.
 
 Use saved EgoBlur detections to propose opaque face masks. The optional DSFD
 and head inputs add candidate anchors for faces EgoBlur misses.
+With `--heads heads.jsonl --whole-head`, it also proposes larger masks
+around detected heads that already have a tight face box.
 
 ```sh
 uv run python scripts/redact_reviewed.py propose input.mp4 egoblur.json review.json

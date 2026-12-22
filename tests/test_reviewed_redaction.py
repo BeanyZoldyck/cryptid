@@ -7,13 +7,23 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from cryptid.tracking import track_masks
+from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from redact_reviewed import frames, propose, render, suggest_frames, video
 
 
 class TrackingTests(unittest.TestCase):
+    def test_head_fallback_leaves_an_existing_face_anchor_tight(self):
+        detection = {"default_threshold": 0.67416, "frames": [[[10, 10, 30, 30, 0.9]], []]}
+        head = [8, 8, 32, 35, 0.8]
+        self.assertEqual(detection_anchors(detection, heads={0: [head], 1: [head]}),
+                         [[(10, 10, 30, 30)], [(8, 8, 32, 35)]])
+        tight = [[(10, 10, 30, 30)]]
+        self.assertEqual(add_whole_head_masks(tight, {0: [head]}, (40, 40)),
+                         [[(10, 10, 30, 30), (5, 4, 35, 39)]])
+        self.assertEqual(tight, [[(10, 10, 30, 30)]])
+
     def test_moves_a_box_with_the_image_in_both_directions(self):
         rng = np.random.default_rng(9)
         patch = rng.integers(30, 220, (40, 40, 3), dtype=np.uint8)
@@ -99,7 +109,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_stale_frame_does_not_publish(self):
-        self.approved()["frames"][-1]["sha256"] = "old review"
+        self.approved()["frames"][-1]["sha256"] = "0" * 64
         self.review.write_text(json.dumps(self.approval))
         with self.assertRaisesRegex(ValueError, "does not match"):
             render(self.source, self.review, self.output)

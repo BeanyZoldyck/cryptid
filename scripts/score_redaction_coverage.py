@@ -11,7 +11,7 @@ from benchmark_video_gate import matches
 from cryptid.egoblur import egoblur_mask, read_frames
 from cryptid.geometry import visible_mask_frame
 from cryptid.temporal import overlap, pad_boxes, select_boxes
-from cryptid.tracking import detection_anchors, track_masks
+from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
 from render_occlusion_recovery import DSFD_THRESHOLD, EGO_LOW_THRESHOLD
 
 EGO_DEFAULT = 0.67416
@@ -75,9 +75,11 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, cl
                 candidates["flow with EgoBlur and DSFD"] = track_masks(images, detection_anchors(detection, secondary))
             head_boxes = (heads or {}).get((data.name, name))
             if head_boxes is not None:
-                candidates["flow with EgoBlur, DSFD and heads"] = track_masks(
+                fused = track_masks(
                     images, detection_anchors(detection, secondary, head_boxes)
                 )
+                candidates["flow with EgoBlur, DSFD and heads"] = fused
+                candidates["flow plus whole-head envelopes"] = add_whole_head_masks(fused, head_boxes, shape)
         for index, (annotation, raw, clean, filled, long_filled, extended, lowered) in enumerate(zip(
             annotations, detection["frames"], default, bridge, long_bridge, holds, low, strict=True
         )):

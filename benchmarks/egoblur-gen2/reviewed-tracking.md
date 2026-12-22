@@ -18,14 +18,17 @@ area outside the union of visible face annotations.
 
 | Set | Candidate method | Visible pixels covered | Fully covered frames | Zero-coverage frames | Spill |
 |---|---|---:|---:|---:|---:|
-| 8 pans + 2 peeks with no default anchor | Three-frame bridge, padded box | 80.0% | 371/814 | 309 | 3.95% |
+| 8 pans + 2 anchorless peeks | Three-frame bridge, padded box | 80.0% | 371/814 | 309 | 3.95% |
 | Same | Optical flow with EgoBlur | 91.4% | 505/814 | 161 | 4.25% |
 | Same | Optical flow with EgoBlur and DSFD | 97.1% | 555/814 | 59 | 5.72% |
 | Same | Optical flow with EgoBlur, DSFD and heads | 98.2% | 580/814 | 21 | 7.83% |
+| Same | Add whole-head envelopes | 99.2% | 722/814 | 21 | 20.39% |
 | 8 moving slits | Three-frame bridge, padded box | 33.9% | 58/618 | 487 | 2.29% |
 | Same | Optical flow with EgoBlur, DSFD and heads | 60.8% | 224/618 | 283 | 10.87% |
+| Same | Add whole-head envelopes | 61.0% | 235/618 | 283 | 12.25% |
 | Motion blur | Three-frame bridge, padded box | 40.0% | 4/10 | 6 | 2.04% |
 | Same | Optical flow with EgoBlur, DSFD and heads | 80.0% | 8/10 | 2 | 9.96% |
+| Same | Add whole-head envelopes | 80.0% | 8/10 | 2 | 19.05% |
 
 Counterexamples with all three sources enabled:
 
@@ -56,3 +59,48 @@ Unit tests exercise bidirectional motion, a cut, chunk boundaries, opaque
 replacement, and rejection of unapproved, missing, stale, or malformed
 reviews. Output is linked into place only after a complete encode and
 decode check. There is no detector-only claim of complete redaction.
+
+## Real-video evaluation
+
+The OTB `David` and `Dudek` arrays are real camera sequences with per-frame
+target rectangles. `David` uses the 471 annotated frames 300–770, and
+`Dudek` uses all 1,145 annotated frames. OTB tracks one target, and does
+not label visible face pixels or all other faces. The metric is therefore
+coverage of the published target rectangle clipped to the frame.
+The rebuild script preserves the image order and annotation offsets and
+assigns 30 fps for encoding; metrics are measured per frame.
+
+| Set | Method | Target rectangle covered | Fully covered frames | Frame area outside the target rectangle |
+|---|---|---:|---:|---:|
+| David | EgoBlur default ellipse | 83.31% | 0/471 | 0.43% |
+| David | Optical flow with EgoBlur, DSFD and head fallback | 99.95% | 464/471 | 4.00% |
+| David | Add whole-head envelopes | 100% | 471/471 | 12.50% |
+| Dudek | EgoBlur default ellipse | 50.21% | 0/1,145 | 0.03% |
+| Dudek | Optical flow with EgoBlur, DSFD and head fallback | 81.82% | 0/1,145 | 0.82% |
+| Dudek | Add whole-head envelopes | 100% | 1,145/1,145 | 4.96% |
+
+`--whole-head` keeps head boxes even where a tighter face detection already
+exists. A 12%-per-side margin was the smallest tried in the follow-up
+sweep that fully covered both real sequences. The margin was selected on
+these examples, so this is evidence that the whole-head mode can reach
+complete annotation coverage on these videos, not an independent
+generalization result for that margin. Mask area outside the single target
+rectangle can include other faces that OTB does not annotate. The moving
+slit and whip counterexamples still have zero-coverage frames in this mode.
+
+See the [real-video counts](reviewed-tracking-otb.json).
+
+### Reproduce the real-video benchmark
+
+1. Download the `David` and `Dudek` archives from the
+   [SNU OTB mirror](https://rvlab.snu.ac.kr/research/tracker_benchmark).
+2. Run `uv run python scripts/build_otb_stress.py David.zip Dudek.zip`.
+3. Produce EgoBlur proposals with `scripts/run_egoblur.py`, and DSFD and
+   Idiap head proposals with `scripts/compare_partial_detectors.py` using
+   `--stride 1`. Copy the generated `egoblur/*.json` to
+   `data/otb-faces/detections/`, then score the predictions:
+
+   ```sh
+   uv run python scripts/score_redaction_coverage.py otb-faces \
+     --detections data --dsfd data/otb-faces/dsfd.jsonl --heads data/otb-faces/heads.jsonl
+   ```
