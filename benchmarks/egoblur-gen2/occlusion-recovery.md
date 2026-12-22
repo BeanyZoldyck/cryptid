@@ -40,3 +40,6 @@ Render and rescore with `uv run python scripts/render_occlusion_recovery.py
 --out data/occlusion-recovery-ct085-025`. The results JSON contains the
 per-frame scores and the saved Gemini probabilities. The DSFD clips use the
 previous L4 outputs.
+
+The [temporal recovery follow-up](temporal-recovery.md) sweeps the DSFD pan
+threshold and compares short EgoBlur padding with spatially gated recovery.

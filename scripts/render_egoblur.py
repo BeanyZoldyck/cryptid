@@ -24,6 +24,7 @@ import numpy as np
 
 from cryptid import geometry as geo
 from cryptid.egoblur import egoblur_blur, read_frames
+from cryptid.temporal import pad_boxes
 
 SLOWDOWN = 4
 BAR_H = 64
@@ -36,12 +37,17 @@ def label(img, text, org, color, scale=0.5, thickness=1):
     cv2.putText(img, text, org, FONT, scale, color, thickness, cv2.LINE_AA)
 
 
-def render_clip(name, frames, ann, dets, threshold, stats):
+def render_clip(name, frames, ann, dets, threshold, stats, *, temporal_pad=0):
+    kept = [[b[:4] for b in frame if b[4] > threshold] for frame in dets]
+    if temporal_pad:
+        kept = pad_boxes(kept, radius=temporal_pad)
     out = []
+    title = "EgoBlur Gen2 output"
+    if temporal_pad:
+        title += f" + {temporal_pad}-frame bridge"
     for t, (frame, a, d) in enumerate(zip(frames, ann, dets)):
         H, W = frame.shape[:2]
-        kept = [b[:4] for b in d if b[4] > threshold]
-        blurred, blur_mask = egoblur_blur(frame, kept)
+        blurred, blur_mask = egoblur_blur(frame, kept[t])
 
         overlay = blurred.copy()
         target_vis = 0.0
@@ -74,7 +80,7 @@ def render_clip(name, frames, ann, dets, threshold, stats):
             status, color = f"blurred: {target_exposed:.0%} of the visible face exposed", (80, 220, 80)
         label(bar, status, (W - 40, 50), color, 0.65, 2)
         top = np.hstack([blurred, overlay])
-        label(top, "EgoBlur Gen2 output", (8, 20), (255, 255, 255), 0.55)
+        label(top, title, (8, 20), (255, 255, 255), 0.55)
         label(top, "leaked face pixels in red", (W + 8, 20), (255, 255, 255), 0.55)
         out.append(np.vstack([top, bar]))
 
@@ -131,11 +137,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", type=Path, default=Path("data/faces-v0"))
     ap.add_argument("--threshold", type=float, default=None, help="default: EgoBlur's camera-rgb threshold")
+    ap.add_argument("--temporal-pad", type=int, default=0,
+                    help="look up to this many frames either side to bridge dropouts (try 3 at 30 fps)")
     args = ap.parse_args()
+    if args.temporal_pad < 0:
+        ap.error("--temporal-pad must be non-negative")
 
     manifest = json.loads((args.data / "manifest.json").read_text())
     det_dir = args.data / "egoblur"
     out_dir = det_dir / "render"
+    if args.temporal_pad:
+        out_dir = det_dir / f"render-pad-{args.temporal_pad}"
     out_dir.mkdir(parents=True, exist_ok=True)
     stats = []
     reel = []
@@ -144,7 +156,8 @@ def main():
         det = json.loads((det_dir / f"{name}.json").read_text())
         threshold = args.threshold if args.threshold is not None else det["default_threshold"]
         ann = json.loads((args.data / clip["annotations"]).read_text())["frames"]
-        frames = render_clip(name, read_frames(args.data / clip["file"]), ann, det["frames"], threshold, stats)
+        frames = render_clip(name, read_frames(args.data / clip["file"]), ann, det["frames"], threshold, stats,
+                             temporal_pad=args.temporal_pad)
         write_video(out_dir / f"egoblur_{name}.mp4", frames, clip["fps"])
         reel.extend(frames)
         print(f"rendered {name}")

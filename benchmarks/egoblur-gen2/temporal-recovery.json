@@ -1,0 +1,491 @@
+{
+  "negative_images": {
+    "dsfd 0.30": {
+      "positive": 6,
+      "samples": 107,
+      "upper_95": 0.10767195607675922
+    },
+    "dsfd 0.25": {
+      "positive": 6,
+      "samples": 107,
+      "upper_95": 0.10767195607675922
+    },
+    "dsfd 0.20": {
+      "positive": 8,
+      "samples": 107,
+      "upper_95": 0.13085904015449398
+    },
+    "dsfd 0.10": {
+      "positive": 18,
+      "samples": 107,
+      "upper_95": 0.23918445540038158
+    },
+    "dsfd 0.05": {
+      "positive": 73,
+      "samples": 107,
+      "upper_95": 0.7563942034791961
+    },
+    "ego default": {
+      "positive": 6,
+      "samples": 107,
+      "upper_95": 0.10767195607675922
+    },
+    "ego global 0.25": {
+      "positive": 15,
+      "samples": 107,
+      "upper_95": 0.2076262469422795
+    },
+    "ego 0.25 in dsfd 0.30 ROI": {
+      "positive": 7,
+      "samples": 107,
+      "upper_95": 0.11936460962881082
+    },
+    "ego 0.25 in dsfd 0.10 ROI": {
+      "positive": 8,
+      "samples": 107,
+      "upper_95": 0.13085904015449398
+    }
+  },
+  "dsfd_pan_sweep": {
+    "0.30": {
+      "misses": 78,
+      "recovered": 6,
+      "covered_half": 6,
+      "outside_face_pixels": 31693,
+      "frame_pixels": 17971200,
+      "mean_exposed": 0.9550328961811937
+    },
+    "0.25": {
+      "misses": 78,
+      "recovered": 9,
+      "covered_half": 9,
+      "outside_face_pixels": 32617,
+      "frame_pixels": 17971200,
+      "mean_exposed": 0.9250238470978953
+    },
+    "0.20": {
+      "misses": 78,
+      "recovered": 10,
+      "covered_half": 10,
+      "outside_face_pixels": 36902,
+      "frame_pixels": 17971200,
+      "mean_exposed": 0.916962190829488
+    },
+    "0.10": {
+      "misses": 78,
+      "recovered": 13,
+      "covered_half": 13,
+      "outside_face_pixels": 45410,
+      "frame_pixels": 17971200,
+      "mean_exposed": 0.8907151134625254
+    },
+    "0.05": {
+      "misses": 78,
+      "recovered": 25,
+      "covered_half": 25,
+      "outside_face_pixels": 1335665,
+      "frame_pixels": 17971200,
+      "mean_exposed": 0.7760165904210289
+    }
+  },
+  "ego_miss_recovery": {
+    "all clips: major-object": {
+      "default": {
+        "misses": 796,
+        "recovered": 0,
+        "covered_half": 0,
+        "mean_exposed": 0.9996379954145301
+      },
+      "bridge": {
+        "misses": 796,
+        "recovered": 13,
+        "covered_half": 13,
+        "mean_exposed": 0.9882135679846322
+      },
+      "one-sided pad": {
+        "misses": 796,
+        "recovered": 214,
+        "covered_half": 154,
+        "mean_exposed": 0.8408043661926945
+      },
+      "global 0.25": {
+        "misses": 796,
+        "recovered": 137,
+        "covered_half": 143,
+        "mean_exposed": 0.8598841268747976
+      },
+      "DSFD ROI": {
+        "misses": 796,
+        "recovered": 105,
+        "covered_half": 101,
+        "mean_exposed": 0.9039867079960131
+      },
+      "DSFD ROI + bridge": {
+        "misses": 796,
+        "recovered": 109,
+        "covered_half": 105,
+        "mean_exposed": 0.8995048757918878
+      }
+    },
+    "all clips: minor": {
+      "default": {
+        "misses": 3,
+        "recovered": 0,
+        "covered_half": 0,
+        "mean_exposed": 1.0
+      },
+      "bridge": {
+        "misses": 3,
+        "recovered": 2,
+        "covered_half": 2,
+        "mean_exposed": 0.5642122403590294
+      },
+      "one-sided pad": {
+        "misses": 3,
+        "recovered": 3,
+        "covered_half": 3,
+        "mean_exposed": 0.32895897238517313
+      },
+      "global 0.25": {
+        "misses": 3,
+        "recovered": 3,
+        "covered_half": 3,
+        "mean_exposed": 0.3531587860331789
+      },
+      "DSFD ROI": {
+        "misses": 3,
+        "recovered": 3,
+        "covered_half": 3,
+        "mean_exposed": 0.3531587860331789
+      },
+      "DSFD ROI + bridge": {
+        "misses": 3,
+        "recovered": 3,
+        "covered_half": 3,
+        "mean_exposed": 0.3531587860331789
+      }
+    },
+    "Gemini clips: minor": {
+      "default": {
+        "misses": 3,
+        "recovered": 0,
+        "covered_half": 0,
+        "mean_exposed": 1.0
+      },
+      "global 0.25": {
+        "misses": 3,
+        "recovered": 3,
+        "covered_half": 3,
+        "mean_exposed": 0.3531587860331789
+      },
+      "DSFD ROI": {
+        "misses": 3,
+        "recovered": 3,
+        "covered_half": 3,
+        "mean_exposed": 0.3531587860331789
+      },
+      "Gemini time gate": {
+        "misses": 3,
+        "recovered": 3,
+        "covered_half": 3,
+        "mean_exposed": 0.3531587860331789
+      },
+      "Gemini + DSFD ROI": {
+        "misses": 3,
+        "recovered": 3,
+        "covered_half": 3,
+        "mean_exposed": 0.3531587860331789
+      },
+      "Gemini + DSFD ROI + bridge": {
+        "misses": 3,
+        "recovered": 3,
+        "covered_half": 3,
+        "mean_exposed": 0.3531587860331789
+      }
+    },
+    "Gemini clips: major-object": {
+      "default": {
+        "misses": 14,
+        "recovered": 0,
+        "covered_half": 0,
+        "mean_exposed": 1.0
+      },
+      "global 0.25": {
+        "misses": 14,
+        "recovered": 6,
+        "covered_half": 6,
+        "mean_exposed": 0.7114374587578822
+      },
+      "DSFD ROI": {
+        "misses": 14,
+        "recovered": 2,
+        "covered_half": 2,
+        "mean_exposed": 0.9033750179210936
+      },
+      "Gemini time gate": {
+        "misses": 14,
+        "recovered": 6,
+        "covered_half": 6,
+        "mean_exposed": 0.7114374587578822
+      },
+      "Gemini + DSFD ROI": {
+        "misses": 14,
+        "recovered": 2,
+        "covered_half": 2,
+        "mean_exposed": 0.9033750179210936
+      },
+      "Gemini + DSFD ROI + bridge": {
+        "misses": 14,
+        "recovered": 2,
+        "covered_half": 2,
+        "mean_exposed": 0.9033750179210936
+      }
+    },
+    "all clips: pan": {
+      "default": {
+        "misses": 239,
+        "recovered": 0,
+        "covered_half": 0,
+        "mean_exposed": 1.0
+      },
+      "bridge": {
+        "misses": 239,
+        "recovered": 0,
+        "covered_half": 0,
+        "mean_exposed": 1.0
+      },
+      "one-sided pad": {
+        "misses": 239,
+        "recovered": 48,
+        "covered_half": 48,
+        "mean_exposed": 0.8511637538590543
+      },
+      "global 0.25": {
+        "misses": 239,
+        "recovered": 42,
+        "covered_half": 42,
+        "mean_exposed": 0.8763620593126631
+      },
+      "DSFD ROI": {
+        "misses": 239,
+        "recovered": 9,
+        "covered_half": 9,
+        "mean_exposed": 0.9751007480505143
+      },
+      "DSFD ROI + bridge": {
+        "misses": 239,
+        "recovered": 9,
+        "covered_half": 9,
+        "mean_exposed": 0.9751007480505143
+      }
+    }
+  },
+  "padding_by_clip": {
+    "peek_00": {
+      "misses": 13,
+      "recovered": 0
+    },
+    "peek_01": {
+      "misses": 28,
+      "recovered": 7
+    },
+    "peek_02": {
+      "misses": 29,
+      "recovered": 0
+    },
+    "peek_03": {
+      "misses": 48,
+      "recovered": 0
+    },
+    "peek_04": {
+      "misses": 32,
+      "recovered": 0
+    },
+    "peek_05": {
+      "misses": 19,
+      "recovered": 0
+    },
+    "peek_06": {
+      "misses": 45,
+      "recovered": 0
+    },
+    "peek_07": {
+      "misses": 14,
+      "recovered": 0
+    },
+    "pass_00": {
+      "misses": 10,
+      "recovered": 0
+    },
+    "pass_01": {
+      "misses": 6,
+      "recovered": 0
+    },
+    "pass_02": {
+      "misses": 16,
+      "recovered": 0
+    },
+    "pass_03": {
+      "misses": 18,
+      "recovered": 0
+    },
+    "pass_04": {
+      "misses": 15,
+      "recovered": 0
+    },
+    "pass_06": {
+      "misses": 15,
+      "recovered": 0
+    },
+    "pass_07": {
+      "misses": 11,
+      "recovered": 0
+    },
+    "pan_00": {
+      "misses": 26,
+      "recovered": 0
+    },
+    "pan_01": {
+      "misses": 24,
+      "recovered": 0
+    },
+    "pan_02": {
+      "misses": 35,
+      "recovered": 0
+    },
+    "pan_03": {
+      "misses": 24,
+      "recovered": 0
+    },
+    "pan_04": {
+      "misses": 42,
+      "recovered": 0
+    },
+    "pan_05": {
+      "misses": 31,
+      "recovered": 0
+    },
+    "pan_06": {
+      "misses": 25,
+      "recovered": 0
+    },
+    "pan_07": {
+      "misses": 32,
+      "recovered": 0
+    },
+    "peek4_00": {
+      "misses": 56,
+      "recovered": 0
+    },
+    "peek4_01": {
+      "misses": 67,
+      "recovered": 2
+    },
+    "peek4_02": {
+      "misses": 57,
+      "recovered": 0
+    },
+    "peek4_03": {
+      "misses": 57,
+      "recovered": 1
+    },
+    "peek4_04": {
+      "misses": 56,
+      "recovered": 0
+    },
+    "peek4_05": {
+      "misses": 49,
+      "recovered": 3
+    },
+    "peek4_06": {
+      "misses": 67,
+      "recovered": 0
+    },
+    "peek4_07": {
+      "misses": 69,
+      "recovered": 0
+    },
+    "arm_07": {
+      "misses": 2,
+      "recovered": 2
+    }
+  },
+  "mask_spill_on_clips": {
+    "all clips": {
+      "default": {
+        "frames": 5760,
+        "frame_pixels": 1327104000,
+        "outside_face_pixels": 8670501,
+        "unmatched_boxes": 7
+      },
+      "bridge": {
+        "frames": 5760,
+        "frame_pixels": 1327104000,
+        "outside_face_pixels": 9041049,
+        "unmatched_boxes": 49
+      },
+      "one-sided pad": {
+        "frames": 5760,
+        "frame_pixels": 1327104000,
+        "outside_face_pixels": 12446398,
+        "unmatched_boxes": 399
+      },
+      "global 0.25": {
+        "frames": 5760,
+        "frame_pixels": 1327104000,
+        "outside_face_pixels": 15683010,
+        "unmatched_boxes": 462
+      },
+      "DSFD ROI": {
+        "frames": 5760,
+        "frame_pixels": 1327104000,
+        "outside_face_pixels": 9984201,
+        "unmatched_boxes": 13
+      },
+      "DSFD ROI + bridge": {
+        "frames": 5760,
+        "frame_pixels": 1327104000,
+        "outside_face_pixels": 10394759,
+        "unmatched_boxes": 59
+      }
+    },
+    "Gemini clips": {
+      "default": {
+        "frames": 180,
+        "frame_pixels": 41472000,
+        "outside_face_pixels": 375079,
+        "unmatched_boxes": 0
+      },
+      "global 0.25": {
+        "frames": 180,
+        "frame_pixels": 41472000,
+        "outside_face_pixels": 423229,
+        "unmatched_boxes": 2
+      },
+      "DSFD ROI": {
+        "frames": 180,
+        "frame_pixels": 41472000,
+        "outside_face_pixels": 393808,
+        "unmatched_boxes": 0
+      },
+      "Gemini time gate": {
+        "frames": 180,
+        "frame_pixels": 41472000,
+        "outside_face_pixels": 423229,
+        "unmatched_boxes": 2
+      },
+      "Gemini + DSFD ROI": {
+        "frames": 180,
+        "frame_pixels": 41472000,
+        "outside_face_pixels": 393808,
+        "unmatched_boxes": 0
+      },
+      "Gemini + DSFD ROI + bridge": {
+        "frames": 180,
+        "frame_pixels": 41472000,
+        "outside_face_pixels": 407636,
+        "unmatched_boxes": 0
+      }
+    }
+  }
+}
