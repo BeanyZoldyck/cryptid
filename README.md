@@ -96,14 +96,7 @@ even when more than half the face remains in frame.
 
 ## Benchmarks
 
-### Latest partial-face pipeline on AETHERFORGE
 
-From the laptop, submit a video and its existing review plan:
-
-```sh
-uv run python scripts/run_aetherforge.py --runtime /path/to/approved/windows-directml-bundle \
-  --input input.mp4 --baseline review.json
-```
 
 The Windows job requires ONNX Runtime DirectML and checks GPU node
 execution before running the occlusion-trained model. After the GPU
