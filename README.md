@@ -38,6 +38,50 @@ reviewer marked every face correctly.
 See the [tracking benchmark](benchmarks/egoblur-gen2/reviewed-tracking.md)
 for the coverage and spill measurements, including counterexamples.
 
+## Face masks during occlusion
+
+Cryptid uses more than 1 detector to find faces. It can carry a mask
+across frames when an object hides part of a face.
+
+1. **Face detectors.** Cryptid uses the default EgoBlur Gen2 threshold of
+   `0.67416`. It adds separate DSFD face boxes with scores above `0.25`.
+2. **Head and pose detectors.** Cryptid adds a mask around a detected head.
+   It can also use body position to estimate the head location.
+3. **Optical flow.** Cryptid moves masks forward and backward across short
+   gaps. It stops at shot cuts or when it cannot track the face.
+4. **Background registration.** Cryptid aligns the background across frames.
+   It adds a mask in a gap when face boxes on both sides agree after alignment.
+5. **Shot boundaries.** Cryptid can extend a mask across gaps of up to
+   3 frames near a shot boundary. It can do this with detections on 1 side.
+
+### Tests for faces visible through narrow gaps
+
+These additions are part of the benchmark. They are not enabled by default
+in the reviewed exporter.
+
+6. **DSFD at multiple crop sizes.** DSFD examines overlapping crops for
+   partial faces. Cryptid rejects boxes cut by crop edges inside the frame.
+   It repeats optical flow and background registration with the new boxes.
+7. **Face detector trained on occlusions.** This detector examines the same
+   crops. Cryptid adds opaque masks where the existing masks leave a gap.
+   It limits the total added mask area to 12% of each frame.
+8. **Detections on both sides of a gap.** If the detector finds matching
+   boxes within 3 frames on each side, Cryptid estimates 1 box in the gap.
+   Its area has a limit of 4% of the frame.
+9. **Slit detection.** Gemini Decision 2 (GD2) checks 0.5-second video
+   intervals for a face visible through a slit. Cryptid uses scores of
+   `0.85` or more. Matching face boxes on at least 3 frames give the mask
+   its location. The interval duration sets the time limit between the
+   detection and each frame with the mask. The limit is 2.5 seconds.
+   The mask stays in the same shot.
+
+On `slit_00`, the portion of the face box visible without a mask in at least
+1 frame fell from 68.84% to 0.68%. Base EgoBlur Gen2 left 100% visible across
+the clip. On 3 other slit clips, GD2 did not find an interval at the set
+threshold. Review each frame before export. See the
+[slit benchmark](benchmarks/egoblur-gen2/gd2-proportional-slit.md) for the
+test results.
+
 ## Terminology
 
 Occlusions are classed per frame by how much of the face is visible:
