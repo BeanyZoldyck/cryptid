@@ -3,6 +3,10 @@
 Irreversible face removal for video that holds up under occlusion: when only part of a
 face is visible, that part must still be removed.
 
+[![EgoBlur Gen2 vs. Cryptid on a moving slit, with side-by-side reconstructions](docs/media/egoblur-vs-cryptid-preview.gif)](docs/media/egoblur-vs-cryptid-gaussian.mp4)
+
+[Watch the full eight-clip comparison](docs/media/egoblur-vs-cryptid-gaussian.mp4).
+
 ## Reviewed redaction export
 
 Use saved EgoBlur detections to propose opaque face masks. The optional DSFD
