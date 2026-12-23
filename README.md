@@ -98,15 +98,19 @@ Occlusions are classed per frame by how much of the face is visible:
 Frame-edge truncation in the pan clips counts as **major** in the recovery benchmark,
 even when more than half the face remains in frame.
 
+## Run the AETHERFORGE demo
+
+If the local benchmark files and DirectML bundle are available, run:
+
+```sh
+uv run python scripts/run_aetherforge.py --demo
+```
+
+The demo runs face detection on AETHERFORGE. It uses saved GD2 decisions
+and does not contact Gemini or OpenRouter. The command prints the path
+to the new review plan. Review each frame before export.
+
 ## Benchmarks
-
-
-
-The Windows job requires ONNX Runtime DirectML and checks GPU node
-execution before running the occlusion-trained model. After the GPU
-predictions sync, the laptop applies the capped direct masks and tight
-temporal brackets to the existing masks. The resulting review plan
-requires fresh approval on every frame.
 
 `benchmarks/egoblur-gen2/` holds EgoBlur Gen2's raw detections on every dataset, per-frame
 scores (`frames.csv`), reconstruction-attack summaries and the tables (`README.md`), all

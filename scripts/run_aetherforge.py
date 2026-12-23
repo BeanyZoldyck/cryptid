@@ -145,7 +145,8 @@ def refine_review(args, predictions, output):
         scores = slit_scores(args, plan, output.parent)
         padded = slit_padding(images, anchors, refined, scores, shape, fps=plan["fps"])
         added = sum(before != after for before, after in zip(refined, padded, strict=True))
-        print(f"GD2 proportional slit padding added masks on {added} frames.", flush=True)
+        source = "Live GD2" if args.gd2 else "Saved GD2 decisions"
+        print(f"{source}: proportional slit padding added masks on {added} frames.", flush=True)
         refined = padded
     for entry, mask in zip(entries, refined, strict=True):
         entry["boxes"] = mask
@@ -279,9 +280,11 @@ def worker(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", type=Path, default=Path("data/partial-face/occlusion-trained.onnx"),
+    parser.add_argument("--model", type=Path,
                         help="latest occlusion-trained static 640px face ONNX")
-    parser.add_argument("--input", type=Path, required=True, help="source video")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--input", type=Path, help="source video")
+    source.add_argument("--demo", action="store_true", help="run slit_00 with saved GD2 decisions; no cloud call")
     parser.add_argument("--baseline", type=Path, help="existing review plan for this source video")
     parser.add_argument("--runtime", type=Path, help="approved Windows DirectML bundle directory or ZIP")
     parser.add_argument("--resume", type=Path, help="reuse a job directory with verified GPU predictions")
@@ -293,6 +296,23 @@ def main():
     parser.add_argument("--head-anchors", type=Path, help="saved full-frame head detections JSONL for slit padding")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    here = Path(__file__).resolve().parents[1]
+    if args.demo:
+        if args.gd2 or args.worker:
+            parser.error("--demo uses saved decisions and cannot be combined with --gd2 or --worker")
+        data = here / "data"
+        artifacts = data / "partial-face" / "aetherforge"
+        detection = here / "benchmarks" / "egoblur-gen2" / "slit-v0" / "detections"
+        args.input = data / "slit-v0" / "video" / "slit_00.mp4"
+        args.baseline = artifacts / "slit_00-baseline.json"
+        args.slit_decisions = artifacts / "slit_00-gd2.json"
+        args.ego_anchors = detection / "slit_00.json"
+        args.dsfd_anchors = data / "reviewed-redaction" / "dsfd-tracking.jsonl"
+        args.head_anchors = data / "reviewed-redaction" / "head-tracking.jsonl"
+        if not args.resume and not args.runtime:
+            args.runtime = Path("/content") / "codex" / "cryptid-directml-1.24.4" / "directml-win-cp313.zip"
+    if not args.model:
+        args.model = here / "data" / "partial-face" / "occlusion-trained.onnx"
     if not args.input.is_file():
         parser.error(f"source video not found: {args.input}")
     if not args.resume and (not args.model.is_file() or args.model.suffix.lower() != ".onnx"):
