@@ -5,6 +5,7 @@ import base64
 import csv
 import json
 import subprocess
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -47,12 +48,16 @@ def proxy_decisions(proxy, questions):
     })
     if len(payload.encode("utf-8")) > 120_000:
         raise ValueError("Video decision request is too large for the OpenCode CLI; use a shorter proxy")
-    response = subprocess.run(
-        ["opencode", "api", "post", "/api/experimental/generate/decisions", "--data", payload],
-        text=True, capture_output=True,
-    )
-    if response.returncode:
-        raise RuntimeError(f"Video decisions failed for {proxy.name}: {response.stderr.strip()}")
+    command = ["opencode", "api", "post", "/api/experimental/generate/decisions", "--data", payload]
+    for attempt in range(3):
+        response = subprocess.run(command, text=True, capture_output=True)
+        if not response.returncode:
+            break
+        error = response.stderr.strip()
+        retryable = any(f"HTTP {code} " in error for code in (404, 429, 500, 502, 503, 504))
+        if not retryable or attempt == 2:
+            raise RuntimeError(f"Video decisions failed for {proxy.name}: {error}")
+        time.sleep(attempt + 1)
     result = json.loads(response.stdout)["data"]
     answers = {a["name"]: a["probability"] for a in result["answers"]}
     return result, [answers[q["name"]] for q in questions]

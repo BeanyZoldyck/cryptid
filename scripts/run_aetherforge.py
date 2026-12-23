@@ -53,20 +53,34 @@ def submit(args):
                 raise ValueError(f"Staged file references a path outside the job directory: {path}")
     print(f"AETHERFORGE job directory: {job}", flush=True)
     subprocess.run(command, cwd=job, env={}, check=True)
+    finish_review(args, job)
+
+
+def finish_review(args, job):
     results = job / "results"
-    receipt = json.loads((results / "checksums.json").read_text())
+    staged_source = job / "input" / args.input.name
+    if args.resume and checksum(staged_source) != checksum(args.input):
+        raise ValueError("The input video does not match the video used for the saved GPU predictions.")
+    receipt = json.loads((results / "checksums.json").read_text(encoding="utf-8"))
     predictions = results / "faces.jsonl"
     if receipt.get(predictions.name) != checksum(predictions):
         raise RuntimeError("Synced prediction checksum mismatch")
-    if args.gd2:
+    if args.gd2 and not (results / "gd2-proxy.mp4").is_file():
         remote = [sys.executable, str(REMOTE)]
         subprocess.run([
             *remote, "ffmpeg", "-nostdin", "-n", "-v", "error",
             "-i", (Path("input") / args.input.name).as_posix(), "-vf", "scale=320:-2",
             "-an", "-c:v", "libx264", "-crf", "29", "-movflags", "+faststart", "results/gd2-proxy.mp4",
         ], cwd=job, env={}, check=True)
-    refine_review(args, predictions, results / "review.json")
-    print(f"Unreviewed plan: {results / 'review.json'}")
+    review_output = results / "review.json"
+    if review_output.exists():
+        raise ValueError(f"The job already has a review plan: {review_output}")
+    try:
+        refine_review(args, predictions, review_output)
+    except RuntimeError:
+        print(f"Resume without GPU inference by adding --resume {job}", file=sys.stderr)
+        raise
+    print(f"Unreviewed plan: {review_output}")
 
 
 def slit_scores(args, plan, output_dir):
@@ -76,13 +90,16 @@ def slit_scores(args, plan, output_dir):
     count = len(plan["frames"])
     fps = plan["fps"]
     bins = math.ceil(count / fps / BIN_SECONDS)
-    if args.gd2:
+    decision_path = output_dir / "slit-decisions.json"
+    if args.gd2 and not decision_path.is_file():
         _, probabilities = proxy_decisions(output_dir / "gd2-proxy.mp4", questions_for(bins))
         decision = {"model": MODEL, "bin_seconds": BIN_SECONDS,
                     "clips": [{"clip": args.input.stem, "probabilities": probabilities}]}
-        (output_dir / "slit-decisions.json").write_text(json.dumps(decision, indent=2) + "\n", encoding="utf-8")
+        with decision_path.open("x", encoding="utf-8") as file:
+            json.dump(decision, file, indent=2)
+            file.write("\n")
     else:
-        decision = json.loads(args.slit_decisions.read_text(encoding="utf-8"))
+        decision = json.loads((args.slit_decisions or decision_path).read_text(encoding="utf-8"))
         if decision["model"] != MODEL or decision["bin_seconds"] != BIN_SECONDS:
             raise ValueError("Expected Gemini Decision 2 decisions in half-second intervals")
         matches = [row["probabilities"] for row in decision["clips"] if row["clip"] == args.input.stem]
@@ -267,6 +284,7 @@ def main():
     parser.add_argument("--input", type=Path, required=True, help="source video")
     parser.add_argument("--baseline", type=Path, help="existing review plan for this source video")
     parser.add_argument("--runtime", type=Path, help="approved Windows DirectML bundle directory or ZIP")
+    parser.add_argument("--resume", type=Path, help="reuse a job directory with verified GPU predictions")
     decisions = parser.add_mutually_exclusive_group()
     decisions.add_argument("--gd2", action="store_true", help="send the video proxy to Gemini Decision 2")
     decisions.add_argument("--slit-decisions", type=Path, help="existing Gemini Decision 2 slit decisions JSON")
@@ -275,11 +293,15 @@ def main():
     parser.add_argument("--head-anchors", type=Path, help="saved full-frame head detections JSONL for slit padding")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if not args.model.is_file() or args.model.suffix.lower() != ".onnx" or not args.input.is_file():
-        parser.error("provide a source video and the occlusion-trained ONNX model")
+    if not args.input.is_file():
+        parser.error(f"source video not found: {args.input}")
+    if not args.resume and (not args.model.is_file() or args.model.suffix.lower() != ".onnx"):
+        parser.error(f"occlusion-trained ONNX model not found: {args.model}")
     if args.runtime and not (args.runtime.is_dir() or (args.runtime.is_file() and args.runtime.suffix == ".zip")):
         parser.error("--runtime must be a directory or ZIP")
     if not args.worker:
+        if args.resume and not args.resume.is_dir():
+            parser.error(f"job directory not found: {args.resume}")
         if not args.baseline or not args.baseline.is_file():
             parser.error("--baseline must be an existing review plan for the source")
         auxiliary = (args.ego_anchors, args.dsfd_anchors, args.head_anchors, args.slit_decisions)
@@ -289,16 +311,19 @@ def main():
             parser.error("--dsfd-anchors and --head-anchors require --ego-anchors")
         if args.ego_anchors and not (args.gd2 or args.slit_decisions):
             parser.error("anchor files require --gd2 or --slit-decisions")
-        staged = [args.model, args.input]
-        if args.runtime and args.runtime.is_dir():
-            staged += [path for path in args.runtime.rglob("*") if path.is_file()]
-        elif args.runtime:
-            staged.append(args.runtime)
-        if len(staged) > 5_900 or sum(path.stat().st_size for path in staged) > 7_500_000_000:
-            parser.error("submission is too large for a single hub transfer; split the inputs")
+        if not args.resume:
+            staged = [args.model, args.input]
+            if args.runtime and args.runtime.is_dir():
+                staged += [path for path in args.runtime.rglob("*") if path.is_file()]
+            elif args.runtime:
+                staged.append(args.runtime)
+            if len(staged) > 5_900 or sum(path.stat().st_size for path in staged) > 7_500_000_000:
+                parser.error("submission is too large for a single hub transfer; split the inputs")
     try:
         if args.worker:
             worker(args)
+        elif args.resume:
+            finish_review(args, args.resume.resolve())
         else:
             submit(args)
     except subprocess.CalledProcessError as e:
