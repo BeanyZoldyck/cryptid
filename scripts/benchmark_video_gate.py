@@ -4,10 +4,12 @@ import argparse
 import base64
 import csv
 import json
+import os
 import subprocess
-import time
 from collections import defaultdict
 from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 import cv2
 import numpy as np
@@ -16,14 +18,27 @@ from cryptid.egoblur import egoblur_blur, read_frames
 from cryptid.geometry import visible_mask_frame
 from render_egoblur import write_video
 
-MODEL = {"providerID": "google", "id": "gemini-decision-2"}
+MODEL = {"providerID": "openrouter", "id": "google/gemini-decision-2"}
+LEGACY_MODEL = {"providerID": "google", "id": "gemini-decision-2"}
+OPENROUTER_DECISIONS = "https://openrouter.ai/api/v1/decisions"
 BIN_SECONDS = 0.5
 GATE = 0.90
 THRESHOLDS = (0.50, 0.30, 0.10, 0.05)
 PROXY = Path.home() / ".claude/skills/ffmpeg-skill/scripts/proxy.py"
 
 
+def require_openrouter_key():
+    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError(
+            "Set OPENROUTER_API_KEY on the laptop for live decisions. "
+            "Use an OpenRouter workspace with no Google BYOK credential."
+        )
+    return key
+
+
 def video_decisions(source, proxy, bins, proxy_script, *, questions=None):
+    require_openrouter_key()
     subprocess.run(
         ["python3", str(proxy_script), str(source), "--width", "320", "--quality", "29",
          "-o", str(proxy), "--overwrite"],
@@ -40,27 +55,31 @@ def video_decisions(source, proxy, bins, proxy_script, *, questions=None):
 
 
 def proxy_decisions(proxy, questions):
-    payload = json.dumps({
-        "model": MODEL,
-        "input": [{"type": "file", "mime": "video/mp4",
-                   "data": base64.b64encode(proxy.read_bytes()).decode("ascii")}],
-        "questions": questions,
-    })
-    if len(payload.encode("utf-8")) > 120_000:
-        raise ValueError("Video decision request is too large for the OpenCode CLI; use a shorter proxy")
-    command = ["opencode", "api", "post", "/api/experimental/generate/decisions", "--data", payload]
-    for attempt in range(3):
-        response = subprocess.run(command, text=True, capture_output=True)
-        if not response.returncode:
-            break
-        error = response.stderr.strip()
-        retryable = any(f"HTTP {code} " in error for code in (404, 429, 500, 502, 503, 504))
-        if not retryable or attempt == 2:
-            raise RuntimeError(f"Video decisions failed for {proxy.name}: {error}")
-        time.sleep(attempt + 1)
-    result = json.loads(response.stdout)["data"]
-    answers = {a["name"]: a["probability"] for a in result["answers"]}
-    return result, [answers[q["name"]] for q in questions]
+    key = require_openrouter_key()
+    payload = {
+        "model": MODEL["id"],
+        "state": [{"type": "video_url", "video_url": {
+            "url": "data:video/mp4;base64," + base64.b64encode(proxy.read_bytes()).decode("ascii"),
+        }}],
+        "questions": {q["name"]: {"type": "noul", "instructions": q["instructions"]} for q in questions},
+    }
+    request = Request(OPENROUTER_DECISIONS, data=json.dumps(payload).encode("utf-8"),
+                      headers={"Content-Type": "application/json"})
+    request.add_unredirected_header("Authorization", f"Bearer {key}")
+    try:
+        with urlopen(request, timeout=90) as response:
+            result = json.load(response)
+    except HTTPError as exc:
+        raise RuntimeError(f"OpenRouter rejected {proxy.name} (HTTP {exc.code}).") from None
+    except (URLError, TimeoutError):
+        raise RuntimeError(f"Could not reach OpenRouter for {proxy.name}.") from None
+    try:
+        probabilities = [result["answers"][q["name"]]["noul"] for q in questions]
+    except (KeyError, TypeError):
+        raise RuntimeError("OpenRouter did not return a probability for each interval.") from None
+    if not all(type(p) in (int, float) and 0 <= p <= 1 for p in probabilities):
+        raise RuntimeError("OpenRouter returned an invalid interval probability.")
+    return result, probabilities
 
 
 def matches(box, face):
@@ -146,7 +165,7 @@ def main():
             if panels:
                 write_video(args.work / f"video_gate_{name}.mp4", panels, clip["fps"])
             results.append({"dataset": dataset, "clip": name, "probabilities": probabilities,
-                            "usage": decision.get("native"), "metrics": metrics})
+                             "usage": decision.get("usage"), "metrics": metrics})
             print(dataset, name, [round(p, 2) for p in probabilities], flush=True)
     args.out.write_text(json.dumps({"model": MODEL, "bin_seconds": BIN_SECONDS, "gate": GATE,
                                     "clips": results}, indent=2) + "\n")

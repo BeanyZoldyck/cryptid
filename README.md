@@ -110,6 +110,11 @@ The demo runs face detection on AETHERFORGE. It uses saved GD2 decisions
 and does not contact Gemini or OpenRouter. The command prints the path
 to the new review plan. Review each frame before export.
 
+For live GD2 decisions, use `--gd2` with `--input` and `--baseline`.
+The script sends the video proxy to OpenRouter and only reads
+`OPENROUTER_API_KEY`. Use a key from an OpenRouter workspace without a
+Google provider key (BYOK) to charge your OpenRouter balance.
+
 ## Benchmarks
 
 `benchmarks/egoblur-gen2/` holds EgoBlur Gen2's raw detections on every dataset, per-frame

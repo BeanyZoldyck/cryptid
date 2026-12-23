@@ -84,7 +84,7 @@ def finish_review(args, job):
 
 
 def slit_scores(args, plan, output_dir):
-    from benchmark_video_gate import BIN_SECONDS, MODEL, proxy_decisions
+    from benchmark_video_gate import BIN_SECONDS, LEGACY_MODEL, MODEL, proxy_decisions
     from scan_slits import questions_for
 
     count = len(plan["frames"])
@@ -100,7 +100,7 @@ def slit_scores(args, plan, output_dir):
             file.write("\n")
     else:
         decision = json.loads((args.slit_decisions or decision_path).read_text(encoding="utf-8"))
-        if decision["model"] != MODEL or decision["bin_seconds"] != BIN_SECONDS:
+        if decision["model"] not in (MODEL, LEGACY_MODEL) or decision["bin_seconds"] != BIN_SECONDS:
             raise ValueError("Expected Gemini Decision 2 decisions in half-second intervals")
         matches = [row["probabilities"] for row in decision["clips"] if row["clip"] == args.input.stem]
         if len(matches) != 1:
@@ -289,7 +289,7 @@ def main():
     parser.add_argument("--runtime", type=Path, help="approved Windows DirectML bundle directory or ZIP")
     parser.add_argument("--resume", type=Path, help="reuse a job directory with verified GPU predictions")
     decisions = parser.add_mutually_exclusive_group()
-    decisions.add_argument("--gd2", action="store_true", help="send the video proxy to Gemini Decision 2")
+    decisions.add_argument("--gd2", action="store_true", help="send the video proxy to Gemini Decision 2 via OpenRouter")
     decisions.add_argument("--slit-decisions", type=Path, help="existing Gemini Decision 2 slit decisions JSON")
     parser.add_argument("--ego-anchors", type=Path, help="saved full-frame EgoBlur detections for slit padding")
     parser.add_argument("--dsfd-anchors", type=Path, help="saved full-frame DSFD JSONL for slit padding")
@@ -340,6 +340,10 @@ def main():
             if len(staged) > 5_900 or sum(path.stat().st_size for path in staged) > 7_500_000_000:
                 parser.error("submission is too large for a single hub transfer; split the inputs")
     try:
+        if args.gd2 and not (args.resume and (args.resume / "results/slit-decisions.json").is_file()):
+            from benchmark_video_gate import require_openrouter_key
+
+            require_openrouter_key()
         if args.worker:
             worker(args)
         elif args.resume:
