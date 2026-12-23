@@ -35,18 +35,24 @@ def video_decisions(source, proxy, bins, proxy_script, *, questions=None):
          "Ignore background faces. Use visual evidence from that interval."}
         for i in range(bins)
     ]
+    return proxy_decisions(proxy, questions)
+
+
+def proxy_decisions(proxy, questions):
     payload = json.dumps({
         "model": MODEL,
         "input": [{"type": "file", "mime": "video/mp4",
                    "data": base64.b64encode(proxy.read_bytes()).decode("ascii")}],
         "questions": questions,
     })
+    if len(payload.encode("utf-8")) > 120_000:
+        raise ValueError("Video decision request is too large for the OpenCode CLI; use a shorter proxy")
     response = subprocess.run(
         ["opencode", "api", "post", "/api/experimental/generate/decisions", "--data", payload],
         text=True, capture_output=True,
     )
     if response.returncode:
-        raise RuntimeError(f"Video decisions failed for {source.name}: {response.stderr.strip()}")
+        raise RuntimeError(f"Video decisions failed for {proxy.name}: {response.stderr.strip()}")
     result = json.loads(response.stdout)["data"]
     answers = {a["name"]: a["probability"] for a in result["answers"]}
     return result, [answers[q["name"]] for q in questions]

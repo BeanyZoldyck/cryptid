@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 import runpy
 import shutil
@@ -10,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from zipfile import ZipFile
 from pathlib import Path
 
 REMOTE = Path("/home/oem/magichour/c2v/astra/codex/tools/gpu/remote.py")
@@ -32,15 +34,18 @@ def submit(args):
     for name in ("tiles.py", "temporal.py"):
         shutil.copyfile(here.parents[1] / "src" / "cryptid" / name, package / name)
 
-    command = [sys.executable, str(REMOTE), "python", "-u", here.name, "--worker"]
+    command = [sys.executable, str(REMOTE), "python", "-B", "-u", here.name, "--worker"]
     for option, path in (("--model", args.model), ("--input", args.input)):
         staged = Path(option.removeprefix("--")) / path.name
         (job / staged.parent).mkdir()
         shutil.copyfile(path, job / staged)
         command.extend((option, staged.as_posix()))
-    if args.runtime:
+    if args.runtime and args.runtime.is_dir():
         shutil.copytree(args.runtime, job / "runtime")
         command.extend(("--runtime", "runtime"))
+    elif args.runtime:
+        shutil.copyfile(args.runtime, job / "runtime.zip")
+        command.extend(("--runtime", "runtime.zip"))
     references = runpy.run_path(str(REMOTE))["refs"]
     for path in job.rglob("*"):
         if path.suffix in (".py", ".sh", ".json", ".txt", ".md") and path.is_file() and path.stat().st_size < 1_000_000:
@@ -53,28 +58,78 @@ def submit(args):
     predictions = results / "faces.jsonl"
     if receipt.get(predictions.name) != checksum(predictions):
         raise RuntimeError("Synced prediction checksum mismatch")
-    refine_review(args.input, args.baseline, predictions, results / "review.json")
+    if args.gd2:
+        remote = [sys.executable, str(REMOTE)]
+        subprocess.run([
+            *remote, "ffmpeg", "-nostdin", "-n", "-v", "error",
+            "-i", (Path("input") / args.input.name).as_posix(), "-vf", "scale=320:-2",
+            "-an", "-c:v", "libx264", "-crf", "29", "-movflags", "+faststart", "results/gd2-proxy.mp4",
+        ], cwd=job, env={}, check=True)
+    refine_review(args, predictions, results / "review.json")
     print(f"Unreviewed plan: {results / 'review.json'}")
 
 
-def refine_review(source, baseline, predictions, output):
+def slit_scores(args, plan, output_dir):
+    from benchmark_video_gate import BIN_SECONDS, MODEL, proxy_decisions
+    from scan_slits import questions_for
+
+    count = len(plan["frames"])
+    fps = plan["fps"]
+    bins = math.ceil(count / fps / BIN_SECONDS)
+    if args.gd2:
+        _, probabilities = proxy_decisions(output_dir / "gd2-proxy.mp4", questions_for(bins))
+        decision = {"model": MODEL, "bin_seconds": BIN_SECONDS,
+                    "clips": [{"clip": args.input.stem, "probabilities": probabilities}]}
+        (output_dir / "slit-decisions.json").write_text(json.dumps(decision, indent=2) + "\n", encoding="utf-8")
+    else:
+        decision = json.loads(args.slit_decisions.read_text(encoding="utf-8"))
+        if decision["model"] != MODEL or decision["bin_seconds"] != BIN_SECONDS:
+            raise ValueError("Expected Gemini Decision 2 decisions in half-second intervals")
+        matches = [row["probabilities"] for row in decision["clips"] if row["clip"] == args.input.stem]
+        if len(matches) != 1:
+            raise ValueError("Slit decisions must contain exactly one matching source clip")
+        probabilities = matches[0]
+    if len(probabilities) != bins or not all(
+        type(p) in (int, float) and 0 <= p <= 1 for p in probabilities
+    ):
+        raise ValueError("Expected one slit probability per half-second interval")
+    return [probabilities[int(i / fps / BIN_SECONDS)] for i in range(count)]
+
+
+def refine_review(args, predictions, output):
     from cv2 import COLOR_BGR2GRAY, cvtColor
 
+    from cryptid.slit_padding import slit_padding
     from cryptid.tile_gaps import bracketed_partial_masks, direct_gap_masks
-    from redact_reviewed import read_review, verified_source_frames
+    from cryptid.tracking import detection_anchors
+    from redact_reviewed import clip_proposals, read_review, verified_source_frames
 
-    plan = read_review(baseline)
+    plan = read_review(args.baseline)
     entries = plan["frames"]
     shape = plan["height"], plan["width"]
     rows = [json.loads(line) for line in predictions.read_text(encoding="utf-8").splitlines()]
     if [row["frame"] for row in rows] != list(range(len(entries))):
         raise ValueError("Detector output and baseline must describe the same complete video")
-    images = [cvtColor(frame, COLOR_BGR2GRAY) for frame in verified_source_frames(source, entries)]
+    images = [cvtColor(frame, COLOR_BGR2GRAY) for frame in verified_source_frames(args.input, entries)]
     if any(image.shape != shape for image in images):
         raise ValueError("Baseline dimensions do not match the source")
     boxes = {row["frame"]: row["boxes"] for row in rows}
     direct = direct_gap_masks([entry["boxes"] for entry in entries], boxes, shape, threshold=0.25)
     refined = bracketed_partial_masks(images, direct, boxes, shape)
+    if args.gd2 or args.slit_decisions:
+        if args.ego_anchors:
+            primary = json.loads(args.ego_anchors.read_text(encoding="utf-8"))
+            if len(primary["frames"]) != len(entries):
+                raise ValueError("EgoBlur anchor file does not match the source frame count")
+            anchors = detection_anchors(primary, clip_proposals(args.input, args.dsfd_anchors),
+                                        clip_proposals(args.input, args.head_anchors))
+        else:
+            anchors = [[box[:4] for box in boxes[i] if box[4] > 0.25] for i in range(len(entries))]
+        scores = slit_scores(args, plan, output.parent)
+        padded = slit_padding(images, anchors, refined, scores, shape, fps=plan["fps"])
+        added = sum(before != after for before, after in zip(refined, padded, strict=True))
+        print(f"GD2 proportional slit padding added masks on {added} frames.", flush=True)
+        refined = padded
     for entry, mask in zip(entries, refined, strict=True):
         entry["boxes"] = mask
         entry["reviewed"] = False
@@ -169,7 +224,17 @@ def worker(args):
     from cryptid.tiles import tiled_detections
 
     if args.runtime:
-        sys.path.insert(0, str(args.runtime.resolve()))
+        runtime = args.runtime
+        if runtime.is_file():
+            runtime = Path("directml-runtime")
+            runtime.mkdir()
+            with ZipFile(args.runtime) as bundle:
+                bundle.extractall(runtime)
+            # The hub should sync inference results, rather than re-upload the extracted dependencies.
+            for file in runtime.rglob("*"):
+                if file.is_file():
+                    os.utime(file, (946684800, 946684800))
+        sys.path.insert(0, str(runtime.resolve()))
     try:
         import onnxruntime as ort
     except ImportError as e:
@@ -201,19 +266,34 @@ def main():
                         help="latest occlusion-trained static 640px face ONNX")
     parser.add_argument("--input", type=Path, required=True, help="source video")
     parser.add_argument("--baseline", type=Path, help="existing review plan for this source video")
-    parser.add_argument("--runtime", type=Path, help="approved Windows DirectML runtime bundle directory")
+    parser.add_argument("--runtime", type=Path, help="approved Windows DirectML bundle directory or ZIP")
+    decisions = parser.add_mutually_exclusive_group()
+    decisions.add_argument("--gd2", action="store_true", help="send the video proxy to Gemini Decision 2")
+    decisions.add_argument("--slit-decisions", type=Path, help="existing Gemini Decision 2 slit decisions JSON")
+    parser.add_argument("--ego-anchors", type=Path, help="saved full-frame EgoBlur detections for slit padding")
+    parser.add_argument("--dsfd-anchors", type=Path, help="saved full-frame DSFD JSONL for slit padding")
+    parser.add_argument("--head-anchors", type=Path, help="saved full-frame head detections JSONL for slit padding")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if not args.model.is_file() or args.model.suffix.lower() != ".onnx" or not args.input.is_file():
         parser.error("provide a source video and the occlusion-trained ONNX model")
-    if args.runtime and not args.runtime.is_dir():
-        parser.error("--runtime must be a directory")
+    if args.runtime and not (args.runtime.is_dir() or (args.runtime.is_file() and args.runtime.suffix == ".zip")):
+        parser.error("--runtime must be a directory or ZIP")
     if not args.worker:
         if not args.baseline or not args.baseline.is_file():
             parser.error("--baseline must be an existing review plan for the source")
+        auxiliary = (args.ego_anchors, args.dsfd_anchors, args.head_anchors, args.slit_decisions)
+        if any(path and not path.is_file() for path in auxiliary):
+            parser.error("all supplied decision and anchor files must exist")
+        if (args.dsfd_anchors or args.head_anchors) and not args.ego_anchors:
+            parser.error("--dsfd-anchors and --head-anchors require --ego-anchors")
+        if args.ego_anchors and not (args.gd2 or args.slit_decisions):
+            parser.error("anchor files require --gd2 or --slit-decisions")
         staged = [args.model, args.input]
-        if args.runtime:
+        if args.runtime and args.runtime.is_dir():
             staged += [path for path in args.runtime.rglob("*") if path.is_file()]
+        elif args.runtime:
+            staged.append(args.runtime)
         if len(staged) > 5_900 or sum(path.stat().st_size for path in staged) > 7_500_000_000:
             parser.error("submission is too large for a single hub transfer; split the inputs")
     try:
