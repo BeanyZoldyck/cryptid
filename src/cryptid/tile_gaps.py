@@ -18,14 +18,14 @@ def _area(box):
     return (box[2] - box[0]) * (box[3] - box[1])
 
 
-def _rectangle(box, shape):
+def clipped_rectangle(box, shape):
     left, top, right, bottom = box
     height, width = shape
     return (max(0, math.floor(left)), max(0, math.floor(top)),
             min(width, math.ceil(right)), min(height, math.ceil(bottom)))
 
 
-def _occupied(box, masks):
+def occupied_pixels(box, masks):
     x1, y1, x2, y2 = box
     coverage = np.zeros((y2 - y1, x2 - x1), dtype=bool)
     for left, top, right, bottom in masks:
@@ -37,9 +37,9 @@ def _occupied(box, masks):
 
 
 def _gap(box, masks, shape):
-    rect = _rectangle(box, shape)
+    rect = clipped_rectangle(box, shape)
     area = _area(rect) if rect[0] < rect[2] and rect[1] < rect[3] else 0
-    return bool(area and _occupied(rect, masks) <= 0.05 * area)
+    return bool(area and occupied_pixels(rect, masks) <= 0.05 * area)
 
 
 def probe_frames(dsfd, masks, shape):
@@ -78,7 +78,7 @@ def _add(box, baseline, additions, shape, remaining):
         return remaining
     x1, y1, x2, y2 = box
     dx, dy = (x2 - x1) * ANCHOR_MARGIN, (y2 - y1) * ANCHOR_MARGIN
-    grown = _rectangle((x1 - dx, y1 - dy, x2 + dx, y2 + dy), shape)
+    grown = clipped_rectangle((x1 - dx, y1 - dy, x2 + dx, y2 + dy), shape)
     area = _area(grown)
     if 0 < area <= remaining and not any(overlap(grown, b) >= 0.35 for b in additions):
         additions.append(grown)
@@ -145,7 +145,7 @@ def bracketed_partial_masks(images, baseline, proposals, shape):
                             if agreement < 0.50:
                                 continue
                             box = _between(first, last, position)
-                            rect = _rectangle(box, shape)
+                            rect = clipped_rectangle(box, shape)
                             if not (0 < _area(rect) <= budget and _gap(rect, baseline[i], shape)):
                                 continue
                             rank = (-span, min(first[4], last[4]), agreement)

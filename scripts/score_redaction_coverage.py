@@ -7,11 +7,12 @@ from pathlib import Path
 
 import numpy as np
 
-from benchmark_video_gate import matches
+from benchmark_video_gate import BIN_SECONDS, matches
 from cryptid.egoblur import egoblur_mask, read_frames
 from cryptid.geometry import visible_mask_frame
 from cryptid.pose import add_pose_masks
 from cryptid.registration import extend_boundaries, register_masks, registration_miss_reason, shot_coordinates
+from cryptid.slit_padding import slit_padding
 from cryptid.temporal import overlap, pad_boxes, select_boxes
 from cryptid.tile_gaps import bracketed_partial_masks, direct_gap_masks, gap_tile_masks, probe_frames
 from cryptid.tiles import add_tiled_anchors, confirmed_tile_anchors
@@ -83,7 +84,7 @@ def tiled_variants(images, anchors, baseline, coordinates, proposals, shape):
 def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, poses=None, clips=None,
                   registration=False, boundaries=False, tiles=None, missing_plan=None,
                   tile_zero_plan=None, gap_dsfd=None, gap_ego=None, gap_probe_plan=None, partial_faces=None,
-                  partial_context=None):
+                  partial_context=None, slit_decisions=None):
     stats = defaultdict(Counter)
     manifest = json.loads((data / "manifest.json").read_text())
     for clip in manifest["videos"]:
@@ -182,6 +183,21 @@ def score_dataset(data, detections, *, tracking=False, dsfd=None, heads=None, po
                 candidates[REFINED_FACE] = bracketed_partial_masks(
                     images, candidates[TRAINED_FACE], context, shape,
                 )
+        if slit_decisions is not None:
+            probabilities = slit_decisions[(data.name, name)]
+            fps = clip["fps"]
+            try:
+                frame_scores = [probabilities[int(i / fps / BIN_SECONDS)] for i in range(len(annotations))]
+            except IndexError as exc:
+                raise ValueError(f"Missing Gemini slit interval in {name}") from exc
+            baseline = candidates.get(REFINED_FACE, candidates[partial_baseline])
+            for label, scores, proportional in (
+                ("GD2 slit with fixed padding", frame_scores, False),
+                ("GD2 slit with proportional padding", frame_scores, True),
+                ("proportional padding without GD2", [1.0] * len(images), True),
+            ):
+                candidates[label] = slit_padding(images, anchors, baseline, scores, shape,
+                                                 fps=fps, proportional=proportional)
         for index, (annotation, raw, clean, filled, long_filled, extended, lowered) in enumerate(zip(
             annotations, detection["frames"], default, bridge, long_bridge, holds, low, strict=True
         )):
@@ -408,6 +424,7 @@ def main():
                         help="compare capped gap proposals from a face model before and after occlusion training")
     parser.add_argument("--partial-context", type=Path,
                         help="score tight temporal brackets from additional tuned-model frames")
+    parser.add_argument("--slit-decisions", type=Path, help="test Gemini slit intervals with fixed and proportional padding")
     parser.add_argument("--clips", nargs="+", help="score only the given source stems")
     parser.add_argument("datasets", nargs="*", default=["slit-v0", "speed-v0"])
     args = parser.parse_args()
@@ -425,6 +442,8 @@ def main():
         parser.error("--partial-face requires --extend-boundaries")
     if args.partial_context and not args.partial_face:
         parser.error("--partial-context requires --partial-face")
+    if args.slit_decisions and not args.extend_boundaries:
+        parser.error("--slit-decisions requires --extend-boundaries")
     dsfd, heads = video_predictions(args.dsfd), video_predictions(args.heads)
     poses = video_predictions(args.pose) if args.pose else None
     tiles = video_predictions(args.tiles) if args.tiles else None
@@ -438,6 +457,12 @@ def main():
         partial_faces = {f"{name} face detector": video_predictions(path)
                          for name, path in zip(("initial", "occlusion-trained"), args.partial_face, strict=True)}
     partial_context = video_predictions(args.partial_context) if args.partial_context else None
+    slit_decisions = None
+    if args.slit_decisions:
+        scan = json.loads(args.slit_decisions.read_text())
+        if scan["bin_seconds"] != BIN_SECONDS:
+            parser.error("unexpected Gemini decision interval length")
+        slit_decisions = {(row["dataset"], row["clip"]): row["probabilities"] for row in scan["clips"]}
     result = {dataset: score_dataset(args.data / dataset, args.detections / dataset / "detections",
                                      tracking=args.tracking or bool(dsfd or heads), dsfd=dsfd,
                                      heads=heads, poses=poses, clips=args.clips,
@@ -445,7 +470,7 @@ def main():
                                      tiles=tiles, missing_plan=missing_plan, tile_zero_plan=tile_zero_plan,
                                      gap_dsfd=gap_dsfd, gap_ego=gap_ego, gap_probe_plan=gap_probe_plan,
                                      partial_faces=partial_faces,
-                                     partial_context=partial_context)
+                                     partial_context=partial_context, slit_decisions=slit_decisions)
               for dataset in args.datasets}
     for path, plan in ((args.missing_anchor_frames, missing_plan), (args.tile_zero_frames, tile_zero_plan),
                        (args.gap_probe_frames, gap_probe_plan)):

@@ -1,0 +1,997 @@
+{
+  "face_slit_scan": {
+    "model": {
+      "providerID": "google",
+      "id": "gemini-decision-2"
+    },
+    "bin_seconds": 0.5,
+    "clips": [
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_00",
+        "probabilities": [
+          0.847896439697119,
+          0.8467941118439573,
+          0.8743746132683856,
+          0.8787573330116295,
+          0.9471550561787735,
+          0.8695095484048103
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_01",
+        "probabilities": [
+          0.8134480454134523,
+          0.8778075720895678,
+          0.8964854232781594,
+          0.9335732422275536,
+          0.922325206959898,
+          0.7893656575363749
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_02",
+        "probabilities": [
+          0.6982591248034369,
+          0.6703541743785771,
+          0.8448757878473478,
+          0.9191071125412272,
+          0.9557396115414886,
+          0.9197808336628045
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_03",
+        "probabilities": [
+          0.06882015993373755,
+          0.09471923415449245,
+          0.07504046286510241,
+          0.12303083443769214,
+          0.07061678469552475,
+          0.0965454523140525
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_04",
+        "probabilities": [
+          0.7653886009335816,
+          0.5798140361102669,
+          0.6022964475418547,
+          0.9133566072585357,
+          0.9065547646271472,
+          0.8633749669706685
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_05",
+        "probabilities": [
+          0.16722744039844445,
+          0.20678266175929388,
+          0.24024362695751278,
+          0.2033652378101978,
+          0.1620088863646964,
+          0.1456604416232303
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_06",
+        "probabilities": [
+          0.4469581214288955,
+          0.3808623887167115,
+          0.5975400025897842,
+          0.8162871370480945,
+          0.8560334104314347,
+          0.6171792102764333
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_07",
+        "probabilities": [
+          0.9075663097758978,
+          0.9059360314138626,
+          0.8862997490882295,
+          0.9064821941562047,
+          0.9047394989912465,
+          0.796766673202019
+        ]
+      },
+      {
+        "dataset": "slit-refinement-holdout",
+        "clip": "fresh_00",
+        "probabilities": [
+          0.08901467956653059,
+          0.10474458976334951,
+          0.08991069081327853,
+          0.11716806275218422,
+          0.16234397391361038,
+          0.09106916413957626
+        ]
+      },
+      {
+        "dataset": "slit-refinement-holdout",
+        "clip": "fresh_01",
+        "probabilities": [
+          0.4190297986651813,
+          0.43460611191461174,
+          0.6388018267012515,
+          0.7163821826581521,
+          0.6951868949403847,
+          0.49170999208819954
+        ]
+      },
+      {
+        "dataset": "slit-refinement-holdout",
+        "clip": "fresh_02",
+        "probabilities": [
+          0.28006303479930533,
+          0.6399843850152375,
+          0.39912575774375847,
+          0.6599742205816658,
+          0.4732844390880359,
+          0.44381981054739167
+        ]
+      },
+      {
+        "dataset": "faces-v0",
+        "clip": "peek_03",
+        "probabilities": [
+          0.09148969807399167,
+          0.07456103812232742,
+          0.06942471412695388,
+          0.07432488520007724,
+          0.0866547062857257,
+          0.0665381411194406
+        ]
+      },
+      {
+        "dataset": "faces-v0",
+        "clip": "pass_00",
+        "probabilities": [
+          0.08785533433287934,
+          0.24053793546408256,
+          0.33486636390176927,
+          0.2410606135792111,
+          0.20099535009729969,
+          0.0853637519877134
+        ]
+      },
+      {
+        "dataset": "faces-v0",
+        "clip": "pan_04",
+        "probabilities": [
+          0.03903591362167888,
+          0.06294877603179658,
+          0.05143846438010509,
+          0.07372297338597934,
+          0.0670090457141466,
+          0.06691550400444649
+        ]
+      }
+    ]
+  },
+  "geometry_only_scan": {
+    "model": {
+      "providerID": "google",
+      "id": "gemini-decision-2"
+    },
+    "bin_seconds": 0.5,
+    "geometry_only": true,
+    "clips": [
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_00",
+        "probabilities": [
+          0.7049779816470074,
+          0.8671898155116362,
+          0.8205200078561886,
+          0.7619656492329332,
+          0.9077108475438239,
+          0.8106798096029026
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_01",
+        "probabilities": [
+          0.8350515501127077,
+          0.8575499235285536,
+          0.8920320415723818,
+          0.8969493068320056,
+          0.8775268072885635,
+          0.717305150932773
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_02",
+        "probabilities": [
+          0.38412174309484737,
+          0.4750021671915583,
+          0.4760715307429956,
+          0.8464661983219197,
+          0.9072178663805965,
+          0.8809205889016228
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_03",
+        "probabilities": [
+          0.42889107938442234,
+          0.5297342941525771,
+          0.5353835841075683,
+          0.5208785650016265,
+          0.5797582726743048,
+          0.5643756393199123
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_04",
+        "probabilities": [
+          0.8359036208206503,
+          0.22949844292161273,
+          0.15017603896774304,
+          0.6929992011186696,
+          0.8215270296204839,
+          0.6507937281470654
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_05",
+        "probabilities": [
+          0.1399090306888245,
+          0.1379733341023251,
+          0.1453459880866639,
+          0.1412321310704751,
+          0.10223484660435812,
+          0.1193620306474645
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_06",
+        "probabilities": [
+          0.19006045309900968,
+          0.2521271756475127,
+          0.342492068292837,
+          0.3461798751659632,
+          0.47177220019012395,
+          0.2276718508803642
+        ]
+      },
+      {
+        "dataset": "slit-v0",
+        "clip": "slit_07",
+        "probabilities": [
+          0.6058318384630124,
+          0.43493749830505746,
+          0.6246066410886777,
+          0.6507980627989726,
+          0.4516632908765612,
+          0.4032308377920597
+        ]
+      },
+      {
+        "dataset": "slit-refinement-holdout",
+        "clip": "fresh_00",
+        "probabilities": [
+          0.7025743126334182,
+          0.617363965818289,
+          0.6373249117549921,
+          0.6542888170568301,
+          0.36358202103102566,
+          0.3259482718617341
+        ]
+      },
+      {
+        "dataset": "slit-refinement-holdout",
+        "clip": "fresh_01",
+        "probabilities": [
+          0.2790626799254767,
+          0.3271134745464455,
+          0.2652480521183542,
+          0.3390774847296462,
+          0.20986728252169032,
+          0.2454666815164484
+        ]
+      },
+      {
+        "dataset": "slit-refinement-holdout",
+        "clip": "fresh_02",
+        "probabilities": [
+          0.5965116499037786,
+          0.7443624611443118,
+          0.6949160453911999,
+          0.711371768510903,
+          0.6426983864037373,
+          0.6047851307297782
+        ]
+      },
+      {
+        "dataset": "faces-v0",
+        "clip": "peek_03",
+        "probabilities": [
+          0.06073112267177244,
+          0.06905313022242615,
+          0.05983968913438628,
+          0.07114334069185964,
+          0.08113300793652625,
+          0.07096669963645184
+        ]
+      },
+      {
+        "dataset": "faces-v0",
+        "clip": "pass_00",
+        "probabilities": [
+          0.04929143015639494,
+          0.08713853230272563,
+          0.09795790818069702,
+          0.07896790746034274,
+          0.08348290980480949,
+          0.07524219666934376
+        ]
+      },
+      {
+        "dataset": "faces-v0",
+        "clip": "pan_04",
+        "probabilities": [
+          0.0485396799385307,
+          0.05515986477483701,
+          0.05008087343266585,
+          0.044170920821686575,
+          0.057233999940551714,
+          0.06360040005938163
+        ]
+      }
+    ]
+  },
+  "slit_00": {
+    "latest": {
+      "full": 39,
+      "zero": 13,
+      "visible_frames": 73,
+      "exposed_pixels": 27739,
+      "spill_pixels": 4464761,
+      "cumulative_exposure": 0.68841552734375,
+      "incomplete_frames": [
+        [
+          6,
+          120,
+          390
+        ],
+        [
+          7,
+          215,
+          650
+        ],
+        [
+          8,
+          1040,
+          1040
+        ],
+        [
+          14,
+          518,
+          1820
+        ],
+        [
+          15,
+          252,
+          1834
+        ],
+        [
+          17,
+          390,
+          1703
+        ],
+        [
+          18,
+          455,
+          1703
+        ],
+        [
+          19,
+          1848,
+          1848
+        ],
+        [
+          20,
+          1703,
+          1703
+        ],
+        [
+          23,
+          1848,
+          1848
+        ],
+        [
+          24,
+          1848,
+          1848
+        ],
+        [
+          25,
+          1834,
+          1834
+        ],
+        [
+          30,
+          140,
+          1848
+        ],
+        [
+          31,
+          143,
+          1716
+        ],
+        [
+          32,
+          182,
+          1862
+        ],
+        [
+          33,
+          196,
+          1862
+        ],
+        [
+          34,
+          210,
+          1862
+        ],
+        [
+          35,
+          224,
+          1862
+        ],
+        [
+          36,
+          238,
+          1862
+        ],
+        [
+          37,
+          252,
+          1862
+        ],
+        [
+          38,
+          247,
+          1729
+        ],
+        [
+          39,
+          200,
+          1330
+        ],
+        [
+          40,
+          126,
+          798
+        ],
+        [
+          41,
+          66,
+          399
+        ],
+        [
+          43,
+          25,
+          134
+        ],
+        [
+          54,
+          130,
+          1919
+        ],
+        [
+          55,
+          70,
+          1919
+        ],
+        [
+          72,
+          1800,
+          1800
+        ],
+        [
+          74,
+          1919,
+          1919
+        ],
+        [
+          75,
+          1900,
+          1900
+        ],
+        [
+          76,
+          1900,
+          1900
+        ],
+        [
+          77,
+          1900,
+          1900
+        ],
+        [
+          78,
+          1900,
+          1900
+        ],
+        [
+          79,
+          1900,
+          1900
+        ]
+      ]
+    },
+    "fixed": {
+      "full": 39,
+      "zero": 13,
+      "visible_frames": 73,
+      "exposed_pixels": 27554,
+      "spill_pixels": 4473436,
+      "cumulative_exposure": 0.68548583984375,
+      "incomplete_frames": [
+        [
+          6,
+          120,
+          390
+        ],
+        [
+          7,
+          215,
+          650
+        ],
+        [
+          8,
+          1040,
+          1040
+        ],
+        [
+          14,
+          518,
+          1820
+        ],
+        [
+          15,
+          252,
+          1834
+        ],
+        [
+          17,
+          390,
+          1703
+        ],
+        [
+          18,
+          455,
+          1703
+        ],
+        [
+          19,
+          1848,
+          1848
+        ],
+        [
+          20,
+          1703,
+          1703
+        ],
+        [
+          23,
+          1848,
+          1848
+        ],
+        [
+          24,
+          1848,
+          1848
+        ],
+        [
+          25,
+          1834,
+          1834
+        ],
+        [
+          30,
+          140,
+          1848
+        ],
+        [
+          31,
+          143,
+          1716
+        ],
+        [
+          32,
+          182,
+          1862
+        ],
+        [
+          33,
+          196,
+          1862
+        ],
+        [
+          34,
+          210,
+          1862
+        ],
+        [
+          35,
+          224,
+          1862
+        ],
+        [
+          36,
+          238,
+          1862
+        ],
+        [
+          37,
+          252,
+          1862
+        ],
+        [
+          38,
+          247,
+          1729
+        ],
+        [
+          39,
+          200,
+          1330
+        ],
+        [
+          40,
+          126,
+          798
+        ],
+        [
+          41,
+          66,
+          399
+        ],
+        [
+          43,
+          25,
+          134
+        ],
+        [
+          54,
+          10,
+          1919
+        ],
+        [
+          55,
+          5,
+          1919
+        ],
+        [
+          72,
+          1800,
+          1800
+        ],
+        [
+          74,
+          1919,
+          1919
+        ],
+        [
+          75,
+          1900,
+          1900
+        ],
+        [
+          76,
+          1900,
+          1900
+        ],
+        [
+          77,
+          1900,
+          1900
+        ],
+        [
+          78,
+          1900,
+          1900
+        ],
+        [
+          79,
+          1900,
+          1900
+        ]
+      ]
+    },
+    "proportional": {
+      "full": 64,
+      "zero": 0,
+      "visible_frames": 73,
+      "exposed_pixels": 355,
+      "spill_pixels": 4813279,
+      "cumulative_exposure": 0.00677490234375,
+      "incomplete_frames": [
+        [
+          54,
+          10,
+          1919
+        ],
+        [
+          55,
+          5,
+          1919
+        ],
+        [
+          72,
+          36,
+          1800
+        ],
+        [
+          74,
+          57,
+          1919
+        ],
+        [
+          75,
+          57,
+          1900
+        ],
+        [
+          76,
+          57,
+          1900
+        ],
+        [
+          77,
+          57,
+          1900
+        ],
+        [
+          78,
+          38,
+          1900
+        ],
+        [
+          79,
+          38,
+          1900
+        ]
+      ]
+    },
+    "without GD2": {
+      "full": 64,
+      "zero": 0,
+      "visible_frames": 73,
+      "exposed_pixels": 355,
+      "spill_pixels": 4813279,
+      "cumulative_exposure": 0.00677490234375,
+      "incomplete_frames": [
+        [
+          54,
+          10,
+          1919
+        ],
+        [
+          55,
+          5,
+          1919
+        ],
+        [
+          72,
+          36,
+          1800
+        ],
+        [
+          74,
+          57,
+          1919
+        ],
+        [
+          75,
+          57,
+          1900
+        ],
+        [
+          76,
+          57,
+          1900
+        ],
+        [
+          77,
+          57,
+          1900
+        ],
+        [
+          78,
+          38,
+          1900
+        ],
+        [
+          79,
+          38,
+          1900
+        ]
+      ]
+    }
+  },
+  "stress": {
+    "tiles with propagation rerun": {
+      "targets": 618,
+      "box_hits": 552,
+      "fully_masked": 407,
+      "zero_coverage": 71,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 193195,
+      "outside_face_pixels": 43180119,
+      "frame_pixels": 142387200
+    },
+    "occlusion-trained with tight brackets": {
+      "targets": 618,
+      "box_hits": 579,
+      "fully_masked": 422,
+      "zero_coverage": 44,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 157815,
+      "outside_face_pixels": 44159910,
+      "frame_pixels": 142387200
+    },
+    "GD2 slit with fixed padding": {
+      "targets": 618,
+      "box_hits": 579,
+      "fully_masked": 453,
+      "zero_coverage": 44,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 145395,
+      "outside_face_pixels": 45137329,
+      "frame_pixels": 142387200
+    },
+    "GD2 slit with proportional padding": {
+      "targets": 618,
+      "box_hits": 592,
+      "fully_masked": 478,
+      "zero_coverage": 31,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 115951,
+      "outside_face_pixels": 46076313,
+      "frame_pixels": 142387200
+    },
+    "proportional padding without GD2": {
+      "targets": 618,
+      "box_hits": 592,
+      "fully_masked": 494,
+      "zero_coverage": 31,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 110350,
+      "outside_face_pixels": 47565676,
+      "frame_pixels": 142387200
+    }
+  },
+  "geometry_only_stress": {
+    "GD2 slit with fixed padding": {
+      "targets": 618,
+      "box_hits": 579,
+      "fully_masked": 437,
+      "zero_coverage": 44,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 148392,
+      "outside_face_pixels": 44483518,
+      "frame_pixels": 142387200
+    },
+    "GD2 slit with proportional padding": {
+      "targets": 618,
+      "box_hits": 581,
+      "fully_masked": 438,
+      "zero_coverage": 42,
+      "visible_pixels": 2765292,
+      "exposed_pixels": 143096,
+      "outside_face_pixels": 44571062,
+      "frame_pixels": 142387200
+    }
+  },
+  "holdout": {
+    "tiles with propagation rerun": {
+      "targets": 231,
+      "box_hits": 116,
+      "fully_masked": 114,
+      "zero_coverage": 48,
+      "visible_pixels": 1084004,
+      "exposed_pixels": 301285,
+      "outside_face_pixels": 18630498,
+      "frame_pixels": 53222400
+    },
+    "occlusion-trained with tight brackets": {
+      "targets": 231,
+      "box_hits": 132,
+      "fully_masked": 118,
+      "zero_coverage": 28,
+      "visible_pixels": 1084004,
+      "exposed_pixels": 247864,
+      "outside_face_pixels": 22022801,
+      "frame_pixels": 53222400
+    },
+    "GD2 slit with fixed padding": {
+      "targets": 231,
+      "box_hits": 132,
+      "fully_masked": 118,
+      "zero_coverage": 28,
+      "visible_pixels": 1084004,
+      "exposed_pixels": 247864,
+      "outside_face_pixels": 22022801,
+      "frame_pixels": 53222400
+    },
+    "GD2 slit with proportional padding": {
+      "targets": 231,
+      "box_hits": 132,
+      "fully_masked": 118,
+      "zero_coverage": 28,
+      "visible_pixels": 1084004,
+      "exposed_pixels": 247864,
+      "outside_face_pixels": 22022801,
+      "frame_pixels": 53222400
+    },
+    "proportional padding without GD2": {
+      "targets": 231,
+      "box_hits": 134,
+      "fully_masked": 123,
+      "zero_coverage": 28,
+      "visible_pixels": 1084004,
+      "exposed_pixels": 226584,
+      "outside_face_pixels": 22566394,
+      "frame_pixels": 53222400
+    }
+  },
+  "non_slit": {
+    "tiles with propagation rerun": {
+      "targets": 138,
+      "box_hits": 112,
+      "fully_masked": 125,
+      "zero_coverage": 0,
+      "visible_pixels": 1581651,
+      "exposed_pixels": 4456,
+      "outside_face_pixels": 2649523,
+      "frame_pixels": 31795200
+    },
+    "GD2 slit with fixed padding": {
+      "targets": 138,
+      "box_hits": 112,
+      "fully_masked": 125,
+      "zero_coverage": 0,
+      "visible_pixels": 1581651,
+      "exposed_pixels": 4456,
+      "outside_face_pixels": 2649523,
+      "frame_pixels": 31795200
+    },
+    "GD2 slit with proportional padding": {
+      "targets": 138,
+      "box_hits": 112,
+      "fully_masked": 125,
+      "zero_coverage": 0,
+      "visible_pixels": 1581651,
+      "exposed_pixels": 4456,
+      "outside_face_pixels": 2649523,
+      "frame_pixels": 31795200
+    },
+    "proportional padding without GD2": {
+      "targets": 138,
+      "box_hits": 117,
+      "fully_masked": 133,
+      "zero_coverage": 0,
+      "visible_pixels": 1581651,
+      "exposed_pixels": 1022,
+      "outside_face_pixels": 3825631,
+      "frame_pixels": 31795200
+    }
+  }
+}

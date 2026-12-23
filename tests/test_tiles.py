@@ -3,10 +3,28 @@ import unittest
 import numpy as np
 
 from cryptid.tile_gaps import bracketed_partial_masks, gap_tile_masks, probe_frames
+from cryptid.slit_padding import slit_padding
 from cryptid.tiles import add_tiled_anchors, confirmed_tile_anchors, map_box, tiled_detections
 
 
 class TileTests(unittest.TestCase):
+    def test_slit_padding_scales_to_interval_but_stays_in_shot(self):
+        shape = (100, 100)
+        frame = np.zeros(shape, np.uint8)
+        images = [frame] * 18 + [frame + 220] * 6
+        anchors = [[] for _ in images]
+        baseline = [[] for _ in images]
+        for i in (12, 13, 14):
+            anchors[i] = [(10, 20, 26, 36)]
+        scores = [0.9] * len(images)
+        fixed = slit_padding(images, anchors, baseline, scores, shape, fps=30, proportional=False)
+        adaptive = slit_padding(images, anchors, baseline, scores, shape, fps=30)
+        self.assertEqual(fixed[2], [])
+        self.assertEqual(adaptive[2], [(7, 16, 29, 42)])
+        self.assertEqual(adaptive[18:], baseline[18:])
+        self.assertEqual(slit_padding(images, baseline, baseline, scores, shape, fps=30), baseline)
+        self.assertEqual(slit_padding(images, anchors, baseline, [0.84] * len(images), shape, fps=30), baseline)
+
     def test_tight_brackets_require_two_sides_in_one_shot(self):
         shape = (100, 100)
         image = np.zeros(shape, np.uint8)

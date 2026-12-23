@@ -22,13 +22,13 @@ THRESHOLDS = (0.50, 0.30, 0.10, 0.05)
 PROXY = Path.home() / ".claude/skills/ffmpeg-skill/scripts/proxy.py"
 
 
-def video_decisions(source, proxy, bins, proxy_script):
+def video_decisions(source, proxy, bins, proxy_script, *, questions=None):
     subprocess.run(
         ["python3", str(proxy_script), str(source), "--width", "320", "--quality", "29",
          "-o", str(proxy), "--overwrite"],
         check=True, stdout=subprocess.DEVNULL,
     )
-    questions = [
+    questions = questions if questions is not None else [
         {"type": "predicate", "name": f"bin_{i}",
          "instructions": f"Between {i * BIN_SECONDS:.1f} and {(i + 1) * BIN_SECONDS:.1f} seconds "
          "of this video, is at least part of the main subject's face visibly present? "
@@ -41,11 +41,13 @@ def video_decisions(source, proxy, bins, proxy_script):
                    "data": base64.b64encode(proxy.read_bytes()).decode("ascii")}],
         "questions": questions,
     })
-    raw = subprocess.check_output(
+    response = subprocess.run(
         ["opencode", "api", "post", "/api/experimental/generate/decisions", "--data", payload],
-        text=True,
+        text=True, capture_output=True,
     )
-    result = json.loads(raw)["data"]
+    if response.returncode:
+        raise RuntimeError(f"Video decisions failed for {source.name}: {response.stderr.strip()}")
+    result = json.loads(response.stdout)["data"]
     answers = {a["name"]: a["probability"] for a in result["answers"]}
     return result, [answers[q["name"]] for q in questions]
 
