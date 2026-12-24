@@ -1,4 +1,4 @@
-"""Run Cryptid face detection on AETHERFORGE and create a review plan."""
+"""Create a Cryptid review plan using AETHERFORGE and Gemini Decision 2 via OpenRouter."""
 
 import argparse
 import hashlib
@@ -301,8 +301,10 @@ def main():
     parser.add_argument("--runtime", type=Path, help="approved Windows DirectML bundle directory or ZIP")
     parser.add_argument("--resume", type=Path, help="reuse a job directory with verified GPU predictions")
     decisions = parser.add_mutually_exclusive_group()
-    decisions.add_argument("--gd2", action="store_true", help="send the video proxy to Gemini Decision 2 via OpenRouter")
+    decisions.add_argument("--gd2", action="store_true", help=argparse.SUPPRESS)
+    decisions.add_argument("--offline", dest="gd2", action="store_false", help="skip OpenRouter and use local detections")
     decisions.add_argument("--slit-decisions", type=Path, help="existing Gemini Decision 2 slit decisions JSON")
+    parser.set_defaults(gd2=None)
     parser.add_argument("--ego-anchors", type=Path, help="saved full-frame EgoBlur detections")
     parser.add_argument("--dsfd-anchors", type=Path, help="saved full-frame DSFD detections JSONL")
     parser.add_argument("--head-anchors", type=Path, help="saved full-frame head detections JSONL")
@@ -322,6 +324,8 @@ def main():
         args.dsfd_anchors = data / "reviewed-redaction" / "dsfd-tracking.jsonl"
         args.head_anchors = data / "reviewed-redaction" / "head-tracking.jsonl"
         args.pose_anchors = data / "reviewed-redaction" / "pose-all.jsonl"
+    if args.gd2 is None:
+        args.gd2 = not (args.worker or args.slit_decisions)
     if not args.worker and not args.resume and not args.runtime:
         runtime = Path("/content") / "codex" / "cryptid-directml-1.24.4" / "directml-win-cp313.zip"
         if runtime.is_file():

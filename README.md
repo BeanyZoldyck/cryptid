@@ -101,18 +101,18 @@ even when more than half the face remains in frame.
 ## Run Cryptid on AETHERFORGE
 
 ```sh
-uv run python scripts/run_aetherforge.py --input /path/to/video.mp4 --gd2
+uv run python scripts/run_aetherforge.py --input /path/to/video.mp4
 ```
 
 The command runs face detection on AETHERFORGE and prints the path to
 `review.json`. It builds the mask proposals from the video. Review each
 frame before export.
 
-`--gd2` sends a silent proxy to OpenRouter. The script uses
+By default, Gemini Decision 2 scores a silent proxy through OpenRouter. The script uses
 `OPENROUTER_API_KEY` if set, or the saved OpenRouter key from OpenCode.
 It routes through Vertex and checks that OpenRouter reports shared
 billing. Use an OpenRouter workspace without Google BYOK enabled.
-Omit `--gd2` to run with local detections only.
+Add `--offline` to run with local detections only.
 
 To run the local benchmark with saved GD2 decisions:
 
