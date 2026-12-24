@@ -98,22 +98,27 @@ Occlusions are classed per frame by how much of the face is visible:
 Frame-edge truncation in the pan clips counts as **major** in the recovery benchmark,
 even when more than half the face remains in frame.
 
-## Run the AETHERFORGE demo
+## Run Cryptid on AETHERFORGE
 
-If the local benchmark files and DirectML bundle are available, run:
+```sh
+uv run python scripts/run_aetherforge.py --input /path/to/video.mp4 --gd2
+```
+
+The command runs face detection on AETHERFORGE and prints the path to
+`review.json`. It builds the mask proposals from the video. Review each
+frame before export.
+
+`--gd2` sends a silent proxy to OpenRouter. The script uses
+`OPENROUTER_API_KEY` if set, or the saved OpenRouter key from OpenCode.
+It routes through Vertex and checks that OpenRouter reports shared
+billing. Use an OpenRouter workspace without Google BYOK enabled.
+Omit `--gd2` to run with local detections only.
+
+To run the local benchmark with saved GD2 decisions:
 
 ```sh
 uv run python scripts/run_aetherforge.py --demo
 ```
-
-The demo runs face detection on AETHERFORGE. It uses saved GD2 decisions
-and does not contact Gemini or OpenRouter. The command prints the path
-to the new review plan. Review each frame before export.
-
-For live GD2 decisions, use `--gd2` with `--input` and `--baseline`.
-The script sends the video proxy to OpenRouter and only reads
-`OPENROUTER_API_KEY`. Use a key from an OpenRouter workspace without a
-Google provider key (BYOK) to charge your OpenRouter balance.
 
 ## Benchmarks
 

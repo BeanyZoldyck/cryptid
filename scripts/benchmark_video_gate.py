@@ -30,10 +30,13 @@ PROXY = Path.home() / ".claude/skills/ffmpeg-skill/scripts/proxy.py"
 def require_openrouter_key():
     key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     if not key:
-        raise RuntimeError(
-            "Set OPENROUTER_API_KEY on the laptop for live decisions. "
-            "Use an OpenRouter workspace with no Google BYOK credential."
-        )
+        data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+        auth = data_home / "opencode" / "auth.json"
+        if auth.is_file():
+            credentials = json.loads(auth.read_text(encoding="utf-8"))
+            key = credentials.get("openrouter", {}).get("key")
+    if not isinstance(key, str) or not key.startswith("sk-or-"):
+        raise RuntimeError("No valid OpenRouter key found in OPENROUTER_API_KEY or OpenCode's saved credentials.")
     return key
 
 
@@ -58,6 +61,7 @@ def proxy_decisions(proxy, questions):
     key = require_openrouter_key()
     payload = {
         "model": MODEL["id"],
+        "provider": {"only": ["google-vertex/global"], "allow_fallbacks": False},
         "state": [{"type": "video_url", "video_url": {
             "url": "data:video/mp4;base64," + base64.b64encode(proxy.read_bytes()).decode("ascii"),
         }}],
@@ -73,6 +77,8 @@ def proxy_decisions(proxy, questions):
         raise RuntimeError(f"OpenRouter rejected {proxy.name} (HTTP {exc.code}).") from None
     except (URLError, TimeoutError):
         raise RuntimeError(f"Could not reach OpenRouter for {proxy.name}.") from None
+    if result.get("usage", {}).get("is_byok") is not False:
+        raise RuntimeError("OpenRouter did not confirm shared billing. Check the workspace's Google BYOK settings.")
     try:
         probabilities = [result["answers"][q["name"]]["noul"] for q in questions]
     except (KeyError, TypeError):

@@ -1,4 +1,4 @@
-"""Run Cryptid's latest partial-face pass on AETHERFORGE and update a review plan."""
+"""Run Cryptid face detection on AETHERFORGE and create a review plan."""
 
 import argparse
 import hashlib
@@ -58,25 +58,25 @@ def submit(args):
 
 def finish_review(args, job):
     results = job / "results"
+    review_output = results / "review.json"
+    if review_output.exists():
+        raise ValueError(f"The job already has a review plan: {review_output}")
     staged_source = job / "input" / args.input.name
-    if args.resume and checksum(staged_source) != checksum(args.input):
+    if checksum(staged_source) != checksum(args.input):
         raise ValueError("The input video does not match the video used for the saved GPU predictions.")
     receipt = json.loads((results / "checksums.json").read_text(encoding="utf-8"))
     predictions = results / "faces.jsonl"
     if receipt.get(predictions.name) != checksum(predictions):
         raise RuntimeError("Synced prediction checksum mismatch")
-    if args.gd2 and not (results / "gd2-proxy.mp4").is_file():
+    if args.gd2 and not any((results / name).is_file() for name in ("slit-decisions.json", "gd2-proxy.mp4")):
         remote = [sys.executable, str(REMOTE)]
         subprocess.run([
             *remote, "ffmpeg", "-nostdin", "-n", "-v", "error",
             "-i", (Path("input") / args.input.name).as_posix(), "-vf", "scale=320:-2",
             "-an", "-c:v", "libx264", "-crf", "29", "-movflags", "+faststart", "results/gd2-proxy.mp4",
         ], cwd=job, env={}, check=True)
-    review_output = results / "review.json"
-    if review_output.exists():
-        raise ValueError(f"The job already has a review plan: {review_output}")
     try:
-        refine_review(args, predictions, review_output)
+        refine_review(args, staged_source, predictions, review_output)
     except RuntimeError:
         print(f"Resume without GPU inference by adding --resume {job}", file=sys.stderr)
         raise
@@ -92,8 +92,9 @@ def slit_scores(args, plan, output_dir):
     bins = math.ceil(count / fps / BIN_SECONDS)
     decision_path = output_dir / "slit-decisions.json"
     if args.gd2 and not decision_path.is_file():
-        _, probabilities = proxy_decisions(output_dir / "gd2-proxy.mp4", questions_for(bins))
+        result, probabilities = proxy_decisions(output_dir / "gd2-proxy.mp4", questions_for(bins))
         decision = {"model": MODEL, "bin_seconds": BIN_SECONDS,
+                    "provider": result.get("provider"), "usage": result["usage"],
                     "clips": [{"clip": args.input.stem, "probabilities": probabilities}]}
         with decision_path.open("x", encoding="utf-8") as file:
             json.dump(decision, file, indent=2)
@@ -113,47 +114,59 @@ def slit_scores(args, plan, output_dir):
     return [probabilities[int(i / fps / BIN_SECONDS)] for i in range(count)]
 
 
-def refine_review(args, predictions, output):
-    from cv2 import COLOR_BGR2GRAY, cvtColor
+def refine_review(args, source, predictions, output):
+    from cv2 import CAP_PROP_FPS, COLOR_BGR2GRAY, cvtColor
 
+    from cryptid.pose import add_pose_masks
+    from cryptid.registration import extend_boundaries, register_masks
     from cryptid.slit_padding import slit_padding
     from cryptid.tile_gaps import bracketed_partial_masks, direct_gap_masks
-    from cryptid.tracking import detection_anchors
-    from redact_reviewed import clip_proposals, read_review, verified_source_frames
+    from cryptid.tracking import add_whole_head_masks, detection_anchors, track_masks
+    from redact_reviewed import clip_proposals, frame_digest, frames, video
 
-    plan = read_review(args.baseline)
-    entries = plan["frames"]
-    shape = plan["height"], plan["width"]
     rows = [json.loads(line) for line in predictions.read_text(encoding="utf-8").splitlines()]
+    entries, images = [], []
+    with video(source) as capture:
+        fps = capture.get(CAP_PROP_FPS)
+        for frame in frames(capture):
+            entries.append({"sha256": frame_digest(frame), "reviewed": False})
+            images.append(cvtColor(frame, COLOR_BGR2GRAY))
+    if not images or not math.isfinite(fps) or fps <= 0:
+        raise ValueError("Expected a nonempty source video with a positive frame rate")
     if [row["frame"] for row in rows] != list(range(len(entries))):
-        raise ValueError("Detector output and baseline must describe the same complete video")
-    images = [cvtColor(frame, COLOR_BGR2GRAY) for frame in verified_source_frames(args.input, entries)]
+        raise ValueError("Detector output must describe the same complete video")
+    shape = images[0].shape
     if any(image.shape != shape for image in images):
-        raise ValueError("Baseline dimensions do not match the source")
+        raise ValueError("Changing frame dimensions are unsupported")
+    plan = {"version": 1, "height": shape[0], "width": shape[1], "fps": fps, "frames": entries}
+
     boxes = {row["frame"]: row["boxes"] for row in rows}
-    direct = direct_gap_masks([entry["boxes"] for entry in entries], boxes, shape, threshold=0.25)
+    primary = {"default_threshold": 0.25, "frames": list(boxes.values())}
+    if args.ego_anchors:
+        primary = json.loads(args.ego_anchors.read_text(encoding="utf-8"))
+        if len(primary["frames"]) != len(entries):
+            raise ValueError("EgoBlur anchor file does not match the source frame count")
+    heads = clip_proposals(source, args.head_anchors)
+    anchors = detection_anchors(primary, clip_proposals(source, args.dsfd_anchors), heads)
+    masks = add_whole_head_masks(track_masks(images, anchors), heads, shape)
+    if args.pose_anchors:
+        masks = add_pose_masks(masks, clip_proposals(source, args.pose_anchors), shape)
+    masks = register_masks(images, anchors, masks, shape)
+    masks = extend_boundaries(images, anchors, masks, shape)
+    direct = direct_gap_masks(masks, boxes, shape, threshold=0.25)
     refined = bracketed_partial_masks(images, direct, boxes, shape)
     if args.gd2 or args.slit_decisions:
-        if args.ego_anchors:
-            primary = json.loads(args.ego_anchors.read_text(encoding="utf-8"))
-            if len(primary["frames"]) != len(entries):
-                raise ValueError("EgoBlur anchor file does not match the source frame count")
-            anchors = detection_anchors(primary, clip_proposals(args.input, args.dsfd_anchors),
-                                        clip_proposals(args.input, args.head_anchors))
-        else:
-            anchors = [[box[:4] for box in boxes[i] if box[4] > 0.25] for i in range(len(entries))]
         scores = slit_scores(args, plan, output.parent)
-        padded = slit_padding(images, anchors, refined, scores, shape, fps=plan["fps"])
+        padded = slit_padding(images, anchors, refined, scores, shape, fps=fps)
         added = sum(before != after for before, after in zip(refined, padded, strict=True))
-        source = "Live GD2" if args.gd2 else "Saved GD2 decisions"
-        print(f"{source}: proportional slit padding added masks on {added} frames.", flush=True)
+        print(f"GD2 proportional slit padding added masks on {added} frames.", flush=True)
         refined = padded
     for entry, mask in zip(entries, refined, strict=True):
         entry["boxes"] = mask
-        entry["reviewed"] = False
-    with output.open("x", encoding="utf-8") as stream:
-        json.dump(plan, stream, allow_nan=False)
-        stream.write("\n")
+    with tempfile.TemporaryDirectory(dir=output.parent, prefix=".review-") as temp:
+        staged = Path(temp) / output.name
+        staged.write_text(json.dumps(plan, allow_nan=False) + "\n", encoding="utf-8")
+        output.hardlink_to(staged)
 
 
 def checksum(path):
@@ -285,15 +298,15 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--input", type=Path, help="source video")
     source.add_argument("--demo", action="store_true", help="run slit_00 with saved GD2 decisions; no cloud call")
-    parser.add_argument("--baseline", type=Path, help="existing review plan for this source video")
     parser.add_argument("--runtime", type=Path, help="approved Windows DirectML bundle directory or ZIP")
     parser.add_argument("--resume", type=Path, help="reuse a job directory with verified GPU predictions")
     decisions = parser.add_mutually_exclusive_group()
     decisions.add_argument("--gd2", action="store_true", help="send the video proxy to Gemini Decision 2 via OpenRouter")
     decisions.add_argument("--slit-decisions", type=Path, help="existing Gemini Decision 2 slit decisions JSON")
-    parser.add_argument("--ego-anchors", type=Path, help="saved full-frame EgoBlur detections for slit padding")
-    parser.add_argument("--dsfd-anchors", type=Path, help="saved full-frame DSFD JSONL for slit padding")
-    parser.add_argument("--head-anchors", type=Path, help="saved full-frame head detections JSONL for slit padding")
+    parser.add_argument("--ego-anchors", type=Path, help="saved full-frame EgoBlur detections")
+    parser.add_argument("--dsfd-anchors", type=Path, help="saved full-frame DSFD detections JSONL")
+    parser.add_argument("--head-anchors", type=Path, help="saved full-frame head detections JSONL")
+    parser.add_argument("--pose-anchors", type=Path, help="saved pose-derived mask proposals JSONL")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     here = Path(__file__).resolve().parents[1]
@@ -304,13 +317,15 @@ def main():
         artifacts = data / "partial-face" / "aetherforge"
         detection = here / "benchmarks" / "egoblur-gen2" / "slit-v0" / "detections"
         args.input = data / "slit-v0" / "video" / "slit_00.mp4"
-        args.baseline = artifacts / "slit_00-baseline.json"
         args.slit_decisions = artifacts / "slit_00-gd2.json"
         args.ego_anchors = detection / "slit_00.json"
         args.dsfd_anchors = data / "reviewed-redaction" / "dsfd-tracking.jsonl"
         args.head_anchors = data / "reviewed-redaction" / "head-tracking.jsonl"
-        if not args.resume and not args.runtime:
-            args.runtime = Path("/content") / "codex" / "cryptid-directml-1.24.4" / "directml-win-cp313.zip"
+        args.pose_anchors = data / "reviewed-redaction" / "pose-all.jsonl"
+    if not args.worker and not args.resume and not args.runtime:
+        runtime = Path("/content") / "codex" / "cryptid-directml-1.24.4" / "directml-win-cp313.zip"
+        if runtime.is_file():
+            args.runtime = runtime
     if not args.model:
         args.model = here / "data" / "partial-face" / "occlusion-trained.onnx"
     if not args.input.is_file():
@@ -322,15 +337,9 @@ def main():
     if not args.worker:
         if args.resume and not args.resume.is_dir():
             parser.error(f"job directory not found: {args.resume}")
-        if not args.baseline or not args.baseline.is_file():
-            parser.error("--baseline must be an existing review plan for the source")
-        auxiliary = (args.ego_anchors, args.dsfd_anchors, args.head_anchors, args.slit_decisions)
+        auxiliary = (args.ego_anchors, args.dsfd_anchors, args.head_anchors, args.pose_anchors, args.slit_decisions)
         if any(path and not path.is_file() for path in auxiliary):
             parser.error("all supplied decision and anchor files must exist")
-        if (args.dsfd_anchors or args.head_anchors) and not args.ego_anchors:
-            parser.error("--dsfd-anchors and --head-anchors require --ego-anchors")
-        if args.ego_anchors and not (args.gd2 or args.slit_decisions):
-            parser.error("anchor files require --gd2 or --slit-decisions")
         if not args.resume:
             staged = [args.model, args.input]
             if args.runtime and args.runtime.is_dir():
